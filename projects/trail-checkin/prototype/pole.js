@@ -173,7 +173,7 @@ function recordsScreen() {
   const trail = poleTrail();
   return `<h2 class="pole-title" tabindex="-1">查看个人运动数据</h2><p class="pole-copy">${poleEscape(poleProjectName(trail?.project))} · ${poleEscape(trail?.name || "当前步道")}</p>
     <div class="pole-panel personal-entry"><div class="qr-placeholder">小程序码<br>示意</div>
-      <div><strong>微信扫码打开小程序</strong><p>进入「跑步」，查看自己的步道运动记录。</p></div>
+      <div><strong>微信扫码打开「跃享运动」</strong><p>查看本公园的智慧步道记录。</p></div>
     </div><button class="pole-action" type="button" data-action="records-mini">模拟扫码查看数据</button>
     ${poleRegistered(trail?.project) ? '<p class="pole-copy consent-note">已开通本公园步道记录。</p>' : '<button class="pole-outline" type="button" data-action="pole-page" data-value="register">首次使用，开通步道记录</button>'}`;
 }
