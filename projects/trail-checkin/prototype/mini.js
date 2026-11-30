@@ -2,9 +2,9 @@
 
 function miniState() {
   if (!state.mini) {
-    state.mini = { rankPeriod: "today", rankMetric: "distance", rankTrail: "all", historyProject: "all", historyFrom: "", historyTo: "", selectedRecord: null, selectedNotice: null, feedback: "", refreshed: "" };
+    state.mini = { rankPeriod: "today", rankMetric: "distance", rankTrail: "all", historyProject: "all", historyFrom: "", historyTo: "", selectedRecord: null, selectedNotice: null, feedback: "", refreshed: "", signedIn: true, back: [], parkSheet: false, parkWithoutTrail: false, chartDay: null };
   }
-  if (!state.miniPage) state.miniPage = "today";
+  if (!state.miniPage) state.miniPage = "home";
   return state.mini;
 }
 
@@ -81,7 +81,7 @@ function miniTodayScreen() {
   const pending = state.passes.filter((pass) => pass.user === "演示用户" && !pass.synced).length;
   return `<div class="mini-title-row"><div><p class="mini-kicker">${escapeDemo(miniParkName(current.project))} · 今日</p><h2 tabindex="-1">我的步道运动</h2></div><button type="button" class="mini-link" data-action="mini-refresh">刷新 ↻</button></div>
     ${miniStatus()}
-    ${!miniRegistration() ? `<div class="mini-card"><h3>关联微信，开通步道记录</h3><p class="mini-copy">在一体机完成人脸登记后，用本人微信确认关联。</p><button type="button" class="mini-button" data-action="mini-page" data-value="profile">查看关联状态</button></div>` : ""}
+    ${!miniRegistration() ? `<div class="mini-card"><h3>关联微信，开通步道记录</h3><p class="mini-copy">在一体机完成人脸登记后，用本人微信确认关联。</p><button type="button" class="mini-button" data-action="mini-page" data-value="binding">查看关联状态</button></div>` : '<button type="button" class="mini-link mini-binding-link" data-action="mini-page" data-value="binding">步道授权与上榜设置 ›</button>'}
     <section class="mini-hero" aria-label="今日运动里程"><p class="mini-kicker">今日有效里程</p><div class="mini-hero-value"><strong>${miniKilometers(total.distance)}</strong><span>公里</span></div><p class="mini-copy">${escapeDemo(demoDate())} · ${records.length} 次已确认运动</p></section>
     ${miniMetrics(total, records.length)}
     ${pending ? `<p class="mini-status mini-warning" style="margin-top:10px">${pending} 条经过事件待同步，确认后更新运动数据。</p>` : ""}
@@ -115,9 +115,9 @@ function miniHistoryScreen() {
 
 function miniRecordScreen() {
   const record = demoWorkoutRecords().find((item) => String(item.id) === String(miniState().selectedRecord));
-  if (!record) return `<button type="button" class="mini-link" data-action="mini-page" data-value="history">← 返回历史</button><div class="mini-empty"><strong>记录暂不可用</strong><p>请刷新历史列表后重试。</p></div>`;
+  if (!record) return `<div class="mini-empty"><strong>记录暂不可用</strong><p>请返回列表后重试。</p></div>`;
   const total = miniTotal([record]);
-  return `<div class="mini-title-row"><button type="button" class="mini-link" data-action="mini-page" data-value="history">← 历史</button><h2 tabindex="-1">单次运动</h2></div>
+  return `<div class="mini-title-row"><h2 tabindex="-1">单次运动</h2></div>
     <section class="mini-hero"><p class="mini-kicker">${escapeDemo(record.date)}</p><div class="mini-hero-value"><strong>${miniKilometers(record.distance)}</strong><span>公里</span></div><p class="mini-copy">智慧步道 · 已确认</p></section>
     ${miniMetrics(total, 1)}
     <div class="mini-card mini-section"><dl class="mini-detail-facts"><dt>运动地点</dt><dd>${escapeDemo(record.place || miniParkName(record.project))}</dd><dt>公园</dt><dd>${escapeDemo(miniParkName(record.project))}</dd><dt>运动用时</dt><dd>${miniDuration(record.duration)}</dd><dt>记录日期</dt><dd>${escapeDemo(record.date)}</dd><dt>记录来源</dt><dd>智慧步道点位识别</dd></dl></div>
@@ -147,7 +147,7 @@ function miniRankScreen() {
     ${rows.length ? `<ol class="mini-ranking">${rows.map((row) => `<li${row.self ? ' class="mini-self"' : ""}><span class="mini-rank-number">${row.rank}</span><span class="mini-rank-name">${escapeDemo(row.name)}${row.self ? " · 我" : ""}</span><strong>${renderValue(row)}<small>${metrics[ui.rankMetric][1]}</small></strong></li>`).join("")}</ol>` : '<div class="mini-empty"><strong>本期暂没有符合条件的记录</strong><p>完成运动并授权上榜后参与排行。</p></div>'}
     <div class="mini-refreshed"><span>${ui.refreshed ? `更新于 ${escapeDemo(ui.refreshed)}` : "显示已确认的运动记录"}</span><button type="button" class="mini-link" data-action="mini-refresh">刷新</button></div>
     <p class="mini-note">下拉页面可刷新。同值并列。速度采用有效总里程与总用时计算，热量使用已估算的有效记录。授权后公开脱敏昵称和对应数据。</p>
-    <button type="button" class="mini-button secondary" data-action="mini-page" data-value="profile">管理我的账号与上榜授权</button>`;
+    <button type="button" class="mini-button secondary" data-action="mini-page" data-value="binding">管理上榜授权</button>`;
 }
 
 function miniBindingCard() {
@@ -164,31 +164,65 @@ function miniBindingCard() {
 
 function miniProfileScreen() {
   const profile = state.trail.profile;
-  return `<div class="mini-title-row"><div><p class="mini-kicker">我的账号</p><h2 tabindex="-1">个人资料</h2></div></div>
-    ${miniStatus()}
-    <div class="mini-profile-banner"><span class="mini-avatar" aria-hidden="true">${escapeDemo(profile.name.slice(0, 1) || "我")}</span><div><strong>${escapeDemo(profile.name)}</strong><small>${miniRegistration() ? "微信关联已完成" : "等待关联步道身份"}</small></div></div>
-    ${miniBindingCard()}
-    <form id="mini-profile" class="mini-profile-form mini-card"><h3>基本资料</h3>
-      <label for="mini-name">昵称</label><input id="mini-name" name="name" maxlength="24" required value="${escapeDemo(profile.name)}" autocomplete="nickname">
-      <div class="mini-form-pair"><div><label for="mini-gender">性别</label><select id="mini-gender" name="gender">${["未填写", "男", "女"].map((value) => `<option${profile.gender === value ? " selected" : ""}>${value}</option>`).join("")}</select></div><div><label for="mini-age">年龄 · 岁</label><input id="mini-age" name="age" type="number" min="0" step="1" inputmode="numeric" value="${escapeDemo(profile.age)}" placeholder="选填"></div></div>
-      <div class="mini-form-pair"><div><label for="mini-weight">体重 · kg</label><input id="mini-weight" name="weight" type="number" min="0.1" step="0.1" inputmode="decimal" value="${escapeDemo(profile.weight)}" placeholder="选填"></div><div><label for="mini-height">身高 · cm</label><input id="mini-height" name="height" type="number" min="1" step="1" inputmode="numeric" value="${escapeDemo(profile.height)}" placeholder="选填"></div></div>
-      <p class="mini-note">体重用于运动热量估算。请按实际情况填写。</p><button type="submit" class="mini-button">保存个人资料</button>
+  const birthday = profile.birthday || "";
+  return `<div class="mini-base-profile">${miniStatus()}<div class="mini-base-profile-head">${miniBaselineImage("defaultAvatar.png")}<strong>${escapeDemo(profile.name)}</strong></div>
+    <form id="mini-profile" class="mini-profile-form mini-card">
+      <div class="mini-profile-row"><span>头像</span>${miniBaselineImage("defaultAvatar.png")}</div>
+      <label class="mini-profile-row" for="mini-name">昵称<input id="mini-name" name="name" maxlength="24" required value="${escapeDemo(profile.name)}" autocomplete="nickname"></label>
+      <label class="mini-profile-row" for="mini-gender">性别<select id="mini-gender" name="gender">${["未填写", "男", "女"].map((value) => `<option${profile.gender === value ? " selected" : ""}>${value}</option>`).join("")}</select></label>
+      <label class="mini-profile-row" for="mini-birthday">生日<input id="mini-birthday" name="birthday" type="date" max="${demoDate()}" value="${escapeDemo(birthday)}"></label>
+      <div class="mini-profile-row"><span>手机号码</span><span class="mini-copy">138****0000</span></div>
+      ${miniParkHasTrail() ? `<div class="mini-profile-row"><span>年龄</span><span class="mini-copy">${birthday ? `${profile.age} 岁` : "由生日计算"}</span></div><label class="mini-profile-row" for="mini-weight">体重（kg）<input id="mini-weight" name="weight" type="number" min="0.1" step="0.1" value="${escapeDemo(profile.weight)}" placeholder="选填"></label><label class="mini-profile-row" for="mini-height">身高（cm）<input id="mini-height" name="height" type="number" min="1" step="1" value="${escapeDemo(profile.height)}" placeholder="选填"></label>` : ""}
+      <button type="submit" class="mini-button">保存个人资料</button>
     </form>
-    <section class="mini-card"><div class="mini-card-head"><h3>公开上榜</h3><span class="mini-tag">${state.ranked ? "已授权" : "未授权"}</span></div><p class="mini-copy">公开脱敏昵称、有效里程及相应的榜单指标。个人历史在本人账号中查询。</p><button type="button" class="mini-button secondary" data-action="mini-rank-consent" ${miniRegistration() ? "" : "disabled"}>${state.ranked ? "撤回上榜授权" : "同意公开上榜"}</button></section>`;
+    <button type="button" class="mini-record mini-profile-row" data-action="mini-page" data-value="face"><span>人脸认证</span><span class="mini-copy">${miniState().faceAuthenticated ? "已认证" : "未认证"} ›</span></button>
+    ${miniParkHasTrail() ? '<button type="button" class="mini-button secondary" data-action="mini-page" data-value="binding">管理智慧步道授权 ›</button>' : ""}
+    <button type="button" class="mini-button secondary" data-action="mini-logout">退出登录</button></div>`;
+}
+
+function miniBindingScreen() {
+  return `${miniStatus()}${miniBindingCard()}
+    <section class="mini-card"><div class="mini-card-head"><h3>公开上榜</h3><span class="mini-tag">${state.ranked ? "已授权" : "未授权"}</span></div><p class="mini-copy">公开脱敏昵称及榜单对应成绩。个人记录仅在本人账号可查。</p><button type="button" class="mini-button secondary" data-action="mini-rank-consent" ${miniRegistration() ? "" : "disabled"}>${state.ranked ? "撤回上榜授权" : "同意公开上榜"}</button></section>
+    ${miniRegistration() ? '<button type="button" class="mini-button" data-action="mini-page" data-value="today">查看智慧步道数据</button>' : ""}`;
+}
+
+function miniFaceScreen() {
+  return '<section class="mini-card"><h2 tabindex="-1">人脸认证</h2><p class="mini-copy">在手机端完成账号人脸认证。</p><button type="button" class="mini-button" data-action="mini-face-confirm">模拟完成认证</button></section>';
 }
 
 function miniNoticeScreen() {
   const notice = miniPublishedNotices().find((item) => String(item.id) === String(miniState().selectedNotice));
-  return `<div class="mini-title-row"><button type="button" class="mini-link" data-action="mini-page" data-value="today">← 今日</button><h2 tabindex="-1">公园信息</h2></div>
+  return `<div class="mini-title-row"><h2 tabindex="-1">公园信息</h2></div>
     ${notice ? `<article class="mini-card"><h3>${escapeDemo(notice.title)}</h3><p class="mini-copy">${escapeDemo(miniParkName(notice.project))} · 已发布</p><p class="mini-article mini-section">${escapeDemo(notice.body)}</p></article>` : '<div class="mini-empty"><strong>这条信息暂未展示</strong><p>请返回今日页面查看最新公园信息。</p></div>'}`;
 }
 
 function miniScreen() {
-  miniState();
-  const pages = { today: miniTodayScreen, history: miniHistoryScreen, record: miniRecordScreen, rank: miniRankScreen, profile: miniProfileScreen, notice: miniNoticeScreen };
-  const page = pages[state.miniPage] ? state.miniPage : "today";
-  const active = { record: "history", notice: "today" }[page] || page;
-  return `<article class="mini-device" aria-label="微信小程序交互预览"><div class="mini-screen"><header class="mini-top"><div><strong>社会体育 · 跑步</strong><small>　小程序</small></div><span class="mini-capsule" aria-hidden="true">···</span></header><div class="mini-content" id="mini-scroll" tabindex="0" aria-label="小程序页面内容">${pages[page]()}</div><nav class="mini-nav" aria-label="小程序导航">${[["today", "◉", "今日"], ["history", "◷", "历史"], ["rank", "▥", "排行榜"], ["profile", "♙", "我的"]].map(([id, icon, label]) => `<button type="button" data-action="mini-page" data-value="${id}" aria-pressed="${active === id}"><span aria-hidden="true">${icon}</span>${label}</button>`).join("")}</nav></div></article>`;
+  const ui = miniState();
+  const pages = {
+    home: ["跃享运动", miniBaselineHome], records: ["运动记录", miniBaselineRecords],
+    today: ["智慧步道", miniTodayScreen], history: ["智慧步道", miniHistoryScreen], rank: ["智慧步道", miniRankScreen],
+    record: ["运动详情", miniRecordScreen], profile: ["我的", miniProfileScreen], binding: ["步道开通与授权", miniBindingScreen],
+    notice: ["公园公告", miniNoticeScreen], login: ["跃享运动", miniBaselineLogin], posture: ["体态检测报告", miniBaselinePosture], face: ["人脸认证", miniFaceScreen],
+  };
+  const page = Object.hasOwn(pages, state.miniPage) ? state.miniPage : "home";
+  const [title, content] = pages[page];
+  const isTab = page === "home" || page === "records";
+  const trailTabs = [["today", "今日运动"], ["history", "步道记录"], ["rank", "排行榜"]];
+  const parkControl = `<button class="mini-top-park" type="button" data-action="mini-park-open" aria-expanded="${ui.parkSheet}">${escapeDemo(miniCurrentPark())} <span aria-hidden="true">⌄</span></button>`;
+  const backControl = '<button type="button" class="mini-top-back" data-action="mini-back" aria-label="返回">‹</button>';
+  const tabBar = `<nav class="mini-nav" aria-label="小程序导航"${ui.parkSheet ? " inert" : ""}>${[["home", "我的数据"], ["records", "运动记录"]].map(([id, label], index) => `<button type="button" data-action="mini-tab" data-value="${id}" aria-pressed="${page === id}">${miniBaselineImage(`tab${index + 1}${page === id ? "_act" : ""}.png`)}${label}</button>`).join("")}</nav>`;
+  return `<article class="mini-device" aria-label="微信小程序交互预览"><div class="mini-screen">
+    <header class="mini-top"${ui.parkSheet ? " inert" : ""}><div class="mini-top-main">${page === "home" ? parkControl : isTab ? "" : backControl}<strong>${title}</strong><span class="mini-capsule" aria-hidden="true">···　◉</span></div></header>
+    <div class="mini-content mini-base-content" data-page="${page}" id="mini-scroll" tabindex="0" aria-label="小程序页面内容"${ui.parkSheet ? " inert" : ""}>
+      ${trailTabs.some(([id]) => id === page) ? `<nav class="mini-trail-tabs" aria-label="智慧步道页面">${trailTabs.map(([id, label]) => `<button type="button" data-action="mini-trail-tab" data-value="${id}" aria-pressed="${page === id}">${label}</button>`).join("")}</nav>` : ""}
+      ${content()}
+    </div>${isTab ? tabBar : ""}${miniParkSheet()}</div></article>`;
+}
+
+function miniNavigate(page) {
+  if (state.miniPage === page) return;
+  miniState().back.push(state.miniPage || "home");
+  state.miniPage = page;
 }
 
 function handleMiniAction(button) {
@@ -198,15 +232,61 @@ function handleMiniAction(button) {
   ui.feedback = "";
   switch (action) {
     case "mini-page":
+      miniNavigate(button.dataset.value);
+      break;
+    case "mini-tab":
+      ui.back = [];
       state.miniPage = button.dataset.value;
+      break;
+    case "mini-trail-tab":
+      state.miniPage = button.dataset.value;
+      break;
+    case "mini-trail-open":
+      if (miniParkHasTrail()) {
+        miniNavigate("today");
+        if (!ui.signedIn) miniNavigate("login");
+      }
+      break;
+    case "mini-back":
+      state.miniPage = ui.back.pop() || "home";
+      break;
+    case "mini-park-open":
+    case "mini-park-close":
+      ui.parkSheet = action === "mini-park-open";
+      break;
+    case "mini-park-select": {
+      const project = button.dataset.value;
+      ui.parkWithoutTrail = project === "no-trail";
+      const target = state.trail.trails.find((trail) => trail.project === project && trail.enabled);
+      if (target && project !== activeTrail().project) selectDemoTrail(target.id);
+      ui.parkSheet = false;
+      ui.chartDay = null;
+      ui.rankTrail = "all";
+      break;
+    }
+    case "mini-chart-day":
+      ui.chartDay = Number(button.dataset.value);
+      break;
+    case "mini-login":
+      ui.signedIn = true;
+      state.miniPage = ui.back.pop() || "home";
+      break;
+    case "mini-logout":
+      ui.signedIn = false;
+      ui.back = [];
+      state.miniPage = "home";
+      break;
+    case "mini-face-confirm":
+      ui.faceAuthenticated = true;
+      state.miniPage = ui.back.pop() || "profile";
       break;
     case "mini-record":
       ui.selectedRecord = button.dataset.value;
-      state.miniPage = "record";
+      miniNavigate("record");
       break;
     case "mini-notice":
       ui.selectedNotice = button.dataset.value;
-      state.miniPage = "notice";
+      miniNavigate("notice");
       break;
     case "mini-metric":
       ui.rankMetric = button.dataset.value;
@@ -218,9 +298,12 @@ function handleMiniAction(button) {
       ui.refreshed = new Date().toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Shanghai" });
       ui.feedback = "已刷新，显示最近确认的数据。";
       break;
-    case "mini-confirm-registration":
-      ui.feedback = confirmDemoRegistration() ? "微信关联成功，步道记录归属当前账号。" : "本次关联会话已结束，请在一体机重新发起。";
+    case "mini-confirm-registration": {
+      const confirmed = confirmDemoRegistration();
+      if (confirmed) ui.signedIn = true;
+      ui.feedback = confirmed ? "微信关联成功，步道记录归属当前账号。" : "本次关联会话已结束，请在一体机重新发起。";
       break;
+    }
     case "mini-open-registration":
       state.view = "public";
       state.polePage = "register";
@@ -253,13 +336,22 @@ function handleMiniSubmit(event) {
     form.elements.name.addEventListener("input", () => form.elements.name.setCustomValidity(""), { once: true });
     return true;
   }
-  state.trail.profile = {
+  const birthday = String(data.get("birthday") || "");
+  const today = demoDate();
+  const age = birthday ? Number(today.slice(0, 4)) - Number(birthday.slice(0, 4)) - Number(today.slice(5) < birthday.slice(5)) : "";
+  const profile = {
+    ...state.trail.profile,
     name,
     gender: data.get("gender"),
-    age: data.get("age") === "" ? "" : Number(data.get("age")),
-    weight: data.get("weight") === "" ? "" : Number(data.get("weight")),
-    height: data.get("height") === "" ? "" : Number(data.get("height")),
+    birthday,
+    age,
   };
+  for (const field of ["weight", "height"]) {
+    if (!data.has(field)) continue;
+    const value = data.get(field);
+    profile[field] = value === "" ? "" : Number(value);
+  }
+  state.trail.profile = profile;
   miniState().feedback = "个人资料已保存。";
   render();
   preview.querySelector('#mini-profile button[type="submit"]')?.focus({ preventScroll: true });

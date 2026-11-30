@@ -91,7 +91,15 @@ function confirmDemoRegistration() {
 
 function openDemoMini(page = "today") {
   state.view = "mini";
-  state.miniPage = page;
+  const ui = miniState();
+  ui.back = ["home"];
+  ui.parkWithoutTrail = false;
+  ui.parkSheet = false;
+  state.miniPage = page === "profile" ? "binding" : page;
+  if (!ui.signedIn && state.miniPage !== "binding") {
+    ui.back.push(state.miniPage);
+    state.miniPage = "login";
+  }
 }
 
 function demoEnergy(distance, weight) {
