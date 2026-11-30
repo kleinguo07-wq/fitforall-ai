@@ -276,9 +276,12 @@
 .exercise-group-calibration .exercise-camera> .exercise-scene-photo{width:950px;left:56%}
 .exercise-group-calibration .exercise-calibration-copy{left:58%}
 .exercise-group-training .exercise-live-header{right:530px}
+.exercise-group-training .exercise-live-header>div:first-child{padding:10px 16px;border:1px solid #a6dcd03d;border-radius:12px;background:#102b35dc}
 .exercise-group-training .exercise-workout-metrics{padding:10px 16px;border:1px solid #a6dcd03d;border-radius:12px;background:#102b35dc}
 .exercise-group-training .exercise-overlay{inset:0 0 85px;z-index:3}
-.exercise-group-training .exercise-bottom{z-index:4}
+.exercise-group-training .exercise-bottom{z-index:4;background:transparent}
+.exercise-group-training .exercise-bottom-progress{inset:auto 0 0;background:#102b3566}
+.exercise-group-training #exercise-live-feedback{padding:8px 12px;border-radius:8px;background:#102b35dc}
 .exercise-group-training .exercise-roster{width:276px;padding-inline:12px}
 .exercise-group-training .exercise-roster li.has-score{grid-template-columns:20px minmax(0,1fr) auto 40px;gap:5px}
 .exercise-group-training .exercise-roster li[data-status="away"]{background:#ffffff0e;color:#d1deec}
@@ -289,7 +292,7 @@
 .exercise-group-training .exercise-roster li.has-score>.exercise-motion-feedback{display:block;text-align:center;font-size:15px}
 .exercise-zone[data-status="away"]::before{background:#c9baa0}
 .exercise-zone[data-status="away"]::after{background:#544a3ce8}
-.exercise-group-windows{position:absolute;inset:0}
+.exercise-group-windows{position:absolute;inset:0;z-index:0}
 .exercise-group-pane{position:absolute;inset:0;overflow:hidden}
 .exercise-group-pane>header{display:none;justify-content:space-between;gap:10px;align-items:center;height:42px;padding:0 15px;color:#cde6e4;font-size:20px}
 .exercise-group-pane>header b{color:white}
@@ -304,9 +307,9 @@
 .exercise-group-windows[data-main-view="demo"] .exercise-group-camera-stage{width:1600px;height:900px;transform:scale(.26125);transform-origin:top left}
 .exercise-group-windows[data-main-view="demo"] .exercise-group-camera-stage .exercise-zone b{font-size:44px}
 .exercise-group-windows[data-main-view="demo"] .exercise-group-camera-stage .exercise-zone-status{display:none}
-.exercise-group-video .exercise-workout-media{inset:326px 46px 85px 328px;background:#102b35}
-.exercise-group-windows[data-main-view="camera"] .exercise-group-video .exercise-workout-media{inset:0}
+.exercise-group-video .exercise-workout-media{inset:0;background:#102b35}
 .exercise-group-video video{position:absolute;inset:0}
+.exercise-group-windows[data-main-view="demo"] .exercise-group-video video{object-fit:cover}
 .exercise-group-video .exercise-workout-media>.exercise-scene-photo{width:44%}
 .exercise-screen .exercise-swap{position:absolute;top:264px;right:344px;z-index:4;min-width:110px;min-height:42px;padding:7px 13px;font-size:21px;background:#102b35ed}
 .exercise-group-training .exercise-zone .exercise-zone-status{font-size:18px}
@@ -1549,11 +1552,11 @@ function prototypeHelpItems(){
     const route=exercisePages[state.page];
     if(route.live){
       const group=state.exercise.group;
-      add('exercise-media','.exercise-workout-media','示范视频',group?'多人模式默认在大窗播放动作示范。':'单人在左侧展示本次项目的动作示范。','训练进行时与倒计时同步，暂停时停止播放。','原型使用示范片段或画面示意。');
+      add('exercise-media','.exercise-workout-media','示范视频',group?'多人模式默认全屏播放动作示范，站位小窗和实时成绩浮在视频上。':'单人在左侧展示本次项目的动作示范。','训练进行时与倒计时同步，暂停时停止播放。','原型使用示范片段或画面示意。');
       if(group)add('exercise-window-swap','.exercise-swap','切换大窗和小窗','互换示范和站位画面的位置。','点击右上小窗的「切换」。视频、计时和成绩从当前进度继续。');
       add('exercise-live-view',group?'.exercise-zones':'.exercise-workout .exercise-camera',group?'本场站位':'本人画面',group?'保留准备时的镜头和站位编号，默认显示在右上小窗。':'右侧为模拟镜头。',group?'进入本场的站位继续显示为绿色。':'单人可对照示范观察全身动作。');
       add('exercise-timer','#exercise-clock','剩余时间','倒计时归零后进入本次结算。','主动暂停或全员离区时停止计时。');
-      add('exercise-metrics','.exercise-score-card,.exercise-group-training .exercise-roster','实时成绩','单人卡片位于镜头上方，展示头像、昵称和实时成绩。多人在左侧名单逐人展示。','AI 动作评价在各自分数右侧。离区只暂停该参与者的计分。');
+      add('exercise-metrics','.exercise-score-card,.exercise-group-training .exercise-roster','实时成绩','单人卡片位于镜头上方，展示头像、昵称和实时成绩。多人在覆盖主画面的左侧名单逐人展示。','AI 动作评价在各自分数右侧。离区只暂停该参与者的计分。');
       add('exercise-end','[data-action="exerciseEnd"]','结束训练','确认后冻结当前成绩并进入结算。','继续训练可保留当前进度。');
     }else{
       add('exercise-calibration-frame',route.group?'.exercise-zones':'.exercise-stand-frame','全屏站位校准',
