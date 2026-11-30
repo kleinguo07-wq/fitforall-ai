@@ -14,6 +14,7 @@ class Entry:
     title: str
     path: str
     description: str = ""
+    children: tuple[Entry, ...] = ()
 
 
 def load_projects(root: Path) -> list[dict[str, str]]:
@@ -61,6 +62,18 @@ def render_project(
     path = f"projects/{project['id']}/index.html"
     cards = []
     for index, entry in enumerate(entries):
+        if entry.children:
+            links = "".join(
+                f'<a href="{escape(relative_url(path, child.path))}">{escape(child.title)}'
+                '<span aria-hidden="true">→</span></a>'
+                for child in entry.children
+            )
+            section_id = entry.path.partition("#")[2]
+            section_attr = f' id="{escape(section_id)}"' if section_id else ""
+            cards.append(f"""<section class="site-card site-resource-card"{section_attr}>
+<h3>{escape(entry.title)}</h3><p>{escape(entry.description)}</p>
+<div class="site-resource-links">{links}</div></section>""")
+            continue
         primary = " site-card-primary" if index == 0 else ""
         cards.append(f"""<a class="site-card{primary}" href="{escape(relative_url(path, entry.path))}">
 <h3>{escape(entry.title)}</h3><p>{escape(entry.description)}</p>
@@ -132,11 +145,20 @@ def add_shell(
         tools += '<button type="button" id="site-fullscreen">全屏预览</button>'
     local_nav = ""
     if project_id:
-        overview = link("项目主页", project_path, "page" if page == project_path + "index.html" else "")
-        shortcuts = "".join(
-            link(entry.title, entry.path, "page" if page == entry.path.split("#")[0].split("?")[0] and "?" not in entry.path else "")
-            for entry in entries
-        )
+        is_overview = page == project_path + "index.html"
+        overview = link("项目主页", project_path, "page" if is_overview else "")
+        if any(entry.children for entry in entries):
+            overview = '<span class="site-local-parent">' + overview + '<span aria-hidden="true">›</span></span>'
+
+        def entry_status(entry: Entry) -> str:
+            entry_page, _, fragment = entry.path.partition("#")
+            if page == entry_page and "?" not in entry_page and not (is_overview and fragment):
+                return "page"
+            if not is_overview and any(page == child.path.partition("#")[0] for child in entry.children):
+                return "location"
+            return ""
+
+        shortcuts = "".join(link(entry.title, entry.path, entry_status(entry)) for entry in entries)
         local_nav = f"""<div class="site-context">
 <nav class="site-local" aria-label="项目内导航">{overview}{shortcuts}</nav>
 <div class="site-tools">{tools}</div></div>"""

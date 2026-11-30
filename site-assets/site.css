@@ -167,3 +167,54 @@
   font-weight: 650;
   text-underline-offset: 3px;
 }
+
+.site-local-parent { display: inline-flex; align-items: center; gap: 4px; color: var(--site-muted); }
+.site-resource-card { min-height: 0; scroll-margin-top: 16px; }
+.site-resource-card:hover { border-color: var(--site-line); background: var(--site-panel); }
+.site-resource-card p { margin-bottom: 14px; }
+.site-resource-links { display: grid; gap: 7px; }
+.site-resource-links a {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 10px;
+  border-radius: 7px;
+  background: #f2f6fd;
+  color: #134c9e;
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 650;
+}
+.site-resource-links a:hover { background: #e6efff; }
+.site-resource-links span { flex: none; }
+
+.site-document-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(155px, 220px);
+  gap: 22px;
+  align-items: start;
+}
+.site-document, .site-document-toc { min-width: 0; }
+.site-document { padding: clamp(16px, 3vw, 34px); line-height: 1.7; overflow-wrap: anywhere; }
+.site-document h1 { margin: 0 0 14px; font-size: clamp(25px, 4vw, 36px); line-height: 1.2; }
+.site-document h2 { margin-top: 1.7em; padding-top: .45em; border-top: 1px solid var(--site-line); }
+.site-document [id] { scroll-margin-top: 14px; }
+.site-document a { color: var(--site-accent); text-underline-offset: .15em; }
+.site-document code { padding: .1em .25em; border-radius: 4px; background: #f0f4fb; }
+.site-document pre { padding: 12px; overflow: auto; background: #f0f4fb; }
+.site-document .table-scroll { overflow: auto; margin: 1em 0; }
+.site-document table { width: 100%; min-width: 660px; border-collapse: collapse; font-size: 14px; }
+.site-document th, .site-document td { padding: 10px 12px; border: 1px solid var(--site-line); vertical-align: top; text-align: left; }
+.site-document th { background: #eef4fd; }
+.site-document tbody tr:nth-child(even) { background: #f8fafe; }
+.site-document-toc { position: sticky; top: 14px; padding: 14px; max-height: calc(100vh - 28px); overflow: auto; }
+.site-document-toc h2 { margin: 0 0 5px; font-size: 15px; }
+.site-document-toc a { display: block; padding: 5px 0; color: var(--site-accent); font-size: 13px; text-decoration: none; }
+.site-document-toc a:hover { text-decoration: underline; }
+
+@media (max-width: 770px) {
+  .site-document-layout { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .site-document-toc { position: static; max-height: none; grid-row: 1; }
+  .site-document-toc nav { display: flex; gap: 0 14px; flex-wrap: wrap; }
+}

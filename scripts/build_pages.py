@@ -67,6 +67,11 @@ def main() -> None:
     landscape_screen = f"{landscape}/{landscape_meta['entry']}"
     landscape_admin = f"{landscape}/{landscape_meta['admin_entry']}"
     tracking = f"{landscape}/{landscape_meta['tracking_entry']}"
+    landscape_home = "projects/landscape/index.html"
+    requirements = f"{landscape}/requirements.html"
+    test_cases = f"{landscape}/test-cases.html"
+    fruit_rules = f"{landscape}/fruit-rules.html"
+    admin_requirements = f"{landscape}/admin-requirements.html"
     analytics_entry = Entry("埋点数据看板", analytics, "查看社体屏的每日趋势、事件排行和属性分布。")
     fitness_v11_entries = [
         Entry("屏端原型", fitness_v11 + "?view=device", "体验视频屏保、趣运动项目同步等本期内容。"),
@@ -93,9 +98,19 @@ def main() -> None:
     resources = {
         "fitness": fitness_entries,
         "landscape": [
-            Entry("屏端原型", landscape_screen, "体验横屏首页、运动内容、趣味互动与本站服务。"),
-            Entry("管理后台", landscape_admin, "查看分产品视频管理、公告与智慧步道入口。"),
-            Entry("埋点需求", tracking, "查阅事件、触发时机与验收口径。"),
+            Entry("需求文档", requirements, "查阅一期范围、业务规则与接入要求。", (
+                Entry("公园横屏产品需求", requirements),
+                Entry("管理后台需求", admin_requirements),
+                Entry("埋点需求", tracking),
+                Entry("水果切切乐规则", fruit_rules),
+            )),
+            Entry("测试用例", test_cases, "按功能和页面核对操作、边界与预期结果。", (
+                Entry("公园横屏 v1.0 测试用例", test_cases),
+            )),
+            Entry("原型互动", landscape_home + "#prototypes", "点按体验屏端和管理后台的操作流程。", (
+                Entry("屏端原型", landscape_screen),
+                Entry("管理后台原型", landscape_admin),
+            )),
         ],
         "trail-checkin": [
             Entry("屏端原型", trail, "体验点位地图、运动榜、现场核验、设备设置和语音提示。"),
@@ -131,9 +146,8 @@ def main() -> None:
         if key == "landscape":
             extra = render_landscape_background(background) + (
                 '<section class="site-note"><h2>评审说明</h2>'
-                '<p>屏端可使用页面标注核对功能、操作和规则。AI 跟练和体能训练展示内容选择、详情和结算示例，'
-                '运动过程沿用原产品的评审说明。首期趣味运动演示单人切水果，运动视频保留观看流程。'
-                '摄像头、评分、计时、账号、二维码、媒体、环境及榜单均为模拟。</p></section>'
+                '<p>屏端原型可用页面标注核对操作与规则。AI 跟练和体能训练可体验单人校准、多人站位、'
+                '运动过程与结算；趣味运动可体验单人切水果。识别、成绩和服务数据使用演示数据。</p></section>'
             )
         updated = {"fitness": vertical_meta["updated"], "landscape": landscape_meta["updated"]}.get(key, "")
         entries = resources.get(key, [])
@@ -179,6 +193,8 @@ def main() -> None:
     write(admin_path, "landscape", admin_html.replace(sidebar_section, trail_link + sidebar_section, 1), surface="admin",
           guide="从左侧选择内容管理功能。使用场景模拟验证空列表、加载或保存失败。")
     write(tracking, "landscape", surface="tracking")
+    for document in (requirements, test_cases, fruit_rules, admin_requirements):
+        write(document, "landscape")
     write(trail, "trail-checkin", surface="trail",
           guide="从项目导航切换杆屏、排行榜大屏、小程序、管理后台与设备运维。可在杆屏发起体验注册，在小程序确认绑定，再用场景模拟生成同一账号的运动。后台发布公告、配置榜屏及远控后，切换对应预览查看变化。", fullscreen=True)
     write(research, "trail-checkin", surface="research")
