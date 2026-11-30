@@ -35,7 +35,7 @@ const initialView = new URLSearchParams(location.search).get("view");
 const state = {
   view: ["public", "board", "ops", "admin", "mini"].includes(initialView) ? initialView : "public",
   trail: createDemoTrailState(),
-  miniPage: "today",
+  miniPage: "home",
   polePage: "map",
   mapPoint: "B",
   rankPeriod: "today",
@@ -221,6 +221,7 @@ function selectDemoTrail(id) {
 
 trailSelect.addEventListener("change", () => {
   selectDemoTrail(trailSelect.value);
+  if (state.mini) state.mini.parkWithoutTrail = false;
   render();
 });
 
@@ -332,7 +333,8 @@ preview.addEventListener("click", (event) => {
     const sameControl = Array.from(preview.querySelectorAll("[data-action]")).find((control) =>
       control.dataset.action === button.dataset.action && control.dataset.value === button.dataset.value && !control.disabled
     );
-    (sameControl || preview.querySelector("h2[tabindex]") || preview.querySelector("[data-action]"))?.focus({ preventScroll: true });
+    const parkOption = preview.querySelector(".mini-park-sheet button[aria-pressed='true']");
+    (parkOption || sameControl || preview.querySelector("h2[tabindex]") || preview.querySelector("[data-action]"))?.focus({ preventScroll: true });
     return;
   }
   switch (button.dataset.action) {

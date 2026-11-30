@@ -1,0 +1,18 @@
+<svg fill="none" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" class="design-iconfont">
+  <rect width="20" height="20" rx="4.44444" fill="url(#ah6vegkgo__paint0_linear_1091_2801)"/>
+  <g clip-path="url(#ah6vegkgo__clip0_1091_2801)">
+    <path d="M3.84253 5.13887C3.84253 4.78091 4.13271 4.49072 4.49068 4.49072H15.5092C15.8672 4.49072 16.1573 4.78091 16.1573 5.13887V8.37961H3.84253V5.13887Z" stroke="#fff" stroke-width="1.2963" stroke-linejoin="round"/>
+    <path d="M7.40747 3.51855V6.11115" stroke="#fff" stroke-width="1.2963" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M12.5925 3.51855V6.11115" stroke="#fff" stroke-width="1.2963" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M16.1573 7.73145C16.5152 7.73162 16.8058 8.02203 16.8058 8.37988V15.1855C16.8056 15.9011 16.2254 16.4811 15.5099 16.4814H4.49133C3.7755 16.4814 3.1946 15.9014 3.19446 15.1855V8.37988C3.19446 8.02192 3.48493 7.73145 3.8429 7.73145H16.1573ZM6.85168 12.5928C6.49398 12.5929 6.20448 12.8826 6.20422 13.2402C6.20422 13.5981 6.49381 13.8886 6.85168 13.8887H8.79602C9.15398 13.8887 9.44446 13.5982 9.44446 13.2402C9.4442 12.8825 9.15382 12.5928 8.79602 12.5928H6.85168ZM6.75891 10C6.40113 10.0002 6.11145 10.2906 6.11145 10.6484C6.11161 11.0061 6.40123 11.2957 6.75891 11.2959H13.3331C13.691 11.2959 13.9814 11.0063 13.9816 10.6484C13.9816 10.2905 13.6911 10 13.3331 10H6.75891Z" fill="#fff"/>
+  </g>
+  <defs>
+    <linearGradient id="ah6vegkgo__paint0_linear_1091_2801" x1="20" y1="20" x2="0" y2="0" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#0089FF"/>
+      <stop offset="1" stop-color="#4DACFF"/>
+    </linearGradient>
+    <clipPath id="ah6vegkgo__clip0_1091_2801">
+      <path fill="#fff" transform="translate(2.22217 2.22217)" d="M0 0H15.5556V15.5556H0z"/>
+    </clipPath>
+  </defs>
+</svg>
