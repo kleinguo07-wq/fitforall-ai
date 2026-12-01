@@ -98,7 +98,7 @@
     const body = el('div', 'mr-sheet');
     const upperBack = report.scope === 'upper';
     const region = upperBack ? '上背' : '腰背';
-    const course = upperBack ? '上背舒缓' : '舒缓入门';
+    const course = report.courseTitle ?? (upperBack ? '上背舒缓' : '舒缓入门');
     const assessment = upperBack ? '腰背痛测评与康复 · 上背' : '腰背痛测评与康复';
     const canRetest = (report.kind === 'light' || report.kind === 'seated') && report.difficulty != null;
     const initial = { pain: report.pain ?? null, difficulty: report.difficulty ?? null };
