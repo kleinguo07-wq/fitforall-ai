@@ -30,13 +30,11 @@ const reviewItems = [
   "有肿瘤病史，或有骨质疏松且近期跌倒或新出现疼痛"
 ];
 const symptoms = [
-  {id:"urgent", title:"可能需要立即就医", items:urgentItems},
   {id:"soon", title:"近期有明显变化", items:soonItems},
   {id:"health", title:"需要先咨询专业人员", items:reviewItems}
 ];
 const resultLabels = {
   seated: "建议先咨询康复专业人员",
-  urgent: "请立即就医",
   refer: "请先咨询专业人员"
 };
 const seatedResultReason = "你反馈日常活动明显费力。请先咨询康复专业人员，了解适合自己的活动。";
@@ -182,7 +180,7 @@ function continueAfterRatings(){
       ? "上背不适已明显影响日常活动。请先咨询专业人员，再决定适合的活动。"
       : seatedResultReason);
   }
-  setReport("light","","","course");
+  setReport("light","","course");
 }
 function startOver(){
   if (modal.open) modal.close();
@@ -193,7 +191,7 @@ function startOver(){
   phone.replaceChildren();
   paint();
 }
-function setReport(kind, reason, urgency="", page="report"){
+function setReport(kind, reason, page="report"){
   const fromRatings = session.page==="ratings";
   const earlySafety = session.page==="screening";
   const early = earlySafety || session.page==="scope";
@@ -206,7 +204,7 @@ function setReport(kind, reason, urgency="", page="report"){
   const dateLabel = new Intl.DateTimeFormat("zh-CN", {month:"long",day:"numeric",hour:"2-digit",minute:"2-digit",hour12:false,timeZone:"Asia/Shanghai"}).format(new Date());
   const id = fromRatings ? (session.assessmentId ??= ++nextReportId) : ++nextReportId;
   const upperClearance = session.answers.upperClearance;
-  session.report = {id, ownerId:memberId, dateLabel, kind, reason, urgency, scope, difficulty:difficulty ?? null, pain:pain ?? null, previous, training:null, upperClearance};
+  session.report = {id, ownerId:memberId, dateLabel, kind, reason, scope, difficulty:difficulty ?? null, pain:pain ?? null, previous, training:null, upperClearance};
   if (page==="course") session.report.courseMode = modesFor(session.report)[0];
   if (fromRatings) saveState(session.report);
   phone.replaceChildren();
@@ -386,14 +384,18 @@ function screening(){
       <div class="screening-group-head"><h3>${title}</h3>
         ${button("有这类情况","safetyConcern","secondary",`data-value="${id}" aria-label="有这类情况，${title}"`)}
       </div><ul>${items.map(item=>`<li>${item}</li>`).join("")}</ul>
-    </section>`).join("")}`,
+    </section>`).join("")}
+    <details class="source-card">
+      <summary>紧急就医提示</summary>
+      <p>如果有以下情况，请立即就医，停止测评和跟练。</p>
+      <ul class="bullets">${urgentItems.map(item=>`<li>${item}</li>`).join("")}</ul>
+    </details>`,
     button("以上都没有","screeningClear") + button("不确定","safetyConcern","secondary",'data-value="unsure"'));
 }
 function screeningConcern(value){
-  if (value==="urgent") return setReport("urgent","你选择了一项可能需要紧急处理的情况。请立即寻求急诊帮助。","urgent");
-  if (value==="soon") return setReport("refer","你反馈了近期明显的变化。请尽快就医，再决定是否开始锻炼。","soon");
+  if (value==="soon") return setReport("refer","你反馈了近期明显的变化。请尽快就医，再决定是否开始锻炼。");
   if (value==="health") return setReport("refer","请让专业人员了解你的情况，再选择适合的活动。");
-  if (value==="unsure") return setReport("refer","请先咨询医疗专业人员。若出现胸痛、双腿新发麻木或无力、排尿排便异常等所列情况，请立即就医。");
+  if (value==="unsure") return setReport("refer","请先咨询医疗专业人员。若出现胸痛、双腿新发麻木或无力、排尿排便异常等紧急症状，请立即就医。");
 }
 function profile(){
   return panel("腰背痛测评与康复", `${track(50)}<div class="overline">第 1 步 · 初筛</div><h2>哪里不舒服？</h2>
@@ -481,7 +483,6 @@ function canStartLesson(){
 
 function reportPage(){
   const r = session.report;
-  const urgent = r.kind==="urgent";
   const assessmentOnly = session.page==="assessmentOnly";
   const chairCourse = r.courseMode==="chair";
   const standingAvailable = assessmentOnly && chairCourse && modesFor(r).includes("standing");
@@ -491,11 +492,11 @@ function reportPage(){
   </div>` : "";
   const summary = assessmentOnly
     ? `<div class="result-block"><h2>测评已完成</h2><p>本次状态已记录，下次复测时可对照。${standingAvailable ? "能独立站稳时，可查看站姿课程。" : chairCourse ? "备好稳固椅子后，可返回课程详情。" : ""}</p></div>`
-    : `<div class="result-block ${urgent?"urgent":"warn"}"><div class="overline">今日建议</div><h2>${resultLabels[r.kind]}</h2><p>${r.reason}</p></div>`;
+    : `<div class="result-block warn"><div class="overline">今日建议</div><h2>${resultLabels[r.kind]}</h2><p>${r.reason}</p></div>`;
   return panel("本次测评结果",`${summary}
     ${scores}${r.previous?`<p class="caption">上次记录于 ${r.previous.dateLabel}。两项分数都来自你自己的感受。</p>`:""}`,
     assessmentOnly ? (standingAvailable ? button("查看站姿课程","showStanding") : "") +
-      button("返回腰背痛测评与康复","returnToAssessment","secondary") : urgent ? button("返回首页","home","secondary") : "",
+      button("返回腰背痛测评与康复","returnToAssessment","secondary") : "",
     assessmentOnly || !session.scenario);
 }
 function lessonResult(){
@@ -648,15 +649,9 @@ function scenario(name){
     session.answers.scope = "upper";
     return setPage("scope");
   }
-  if (name==="light" || name==="seated") {
-    session.answers = {scope:"lowerLong", difficulty:name==="light"?4:6, pain:name==="light"?3:5, impact:name==="light"?"light":"seated"};
-  }
-  const reasons = {
-    light:"",
-    seated:seatedResultReason,
-    urgent:"你选择了一项可能需要紧急处理的情况。请立即寻求急诊帮助。"
-  };
-  setReport(name,reasons[name],name==="urgent"?"urgent":"",name==="light"?"course":"report");
+  const light = name==="light";
+  session.answers = {scope:"lowerLong", difficulty:light?4:6, pain:light?3:5, impact:name};
+  setReport(name,light?"":seatedResultReason,light?"course":"report");
 }
 function lessonTick(){
   const l = session.sessionLesson;
