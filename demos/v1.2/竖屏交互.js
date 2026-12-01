@@ -59,19 +59,47 @@ const upperBackCourse = [
   [145, "坐姿上背小幅转动", "坐稳后，上背轻轻转向一侧，回到正中，再换一侧。", "upperTurn"],
   [210, "坐稳休息", "双手搭回大腿，放松肩膀，留意现在的感受。", "upperRest"]
 ];
+const lowerStandingCourse = [
+  [0, "双脚站稳", "面向屏幕，双脚踩实地面，身体放松。", "standingRest"],
+  [35, "站姿骨盆轻收", "双脚留在原地，骨盆轻轻向后卷一点，再回到自然站姿。", "standingTilt"],
+  [120, "站姿小幅侧屈", "双脚踩稳，一只手沿同侧大腿轻轻下滑，回正后换边。", "standingSideBend"],
+  [210, "站稳放松", "回到中间，自然呼吸。留意现在的感受。", "standingRest"]
+];
+const upperStandingCourse = [
+  [0, "双脚站稳，放松肩膀", "面向屏幕，双脚踩实，手臂自然下垂。", "standingRest"],
+  [35, "肩膀轻轻向后绕", "两肩慢慢向后绕小圈，然后放松。头部保持朝前。", "standingShoulderRoll"],
+  [90, "肩胛骨轻轻靠拢", "手臂自然下垂，肩胛骨轻轻向后靠拢，再放松。", "standingShoulderBlade"],
+  [145, "站姿上背小幅转动", "双脚保持原位，眼睛看向前方，上背轻轻转向一侧，回到中间再换边。", "standingUpperTurn"],
+  [210, "站稳放松", "回到中间，放松肩膀，自然呼吸。", "standingRest"]
+];
+const courses = {
+  lowerLong: {
+    chair: {title:"舒缓入门", posture:"坐站结合", cover:"tilt", segments:comfortCourse,
+      description:"从轻柔坐姿活动开始，再练习起身和扶稳提踵。"},
+    standing: {title:"下腰背舒缓（站姿）", posture:"全程站姿", cover:"standingTilt", segments:lowerStandingCourse,
+      description:"双脚留在原地，跟随示范小幅活动骨盆和下腰背。"}
+  },
+  upper: {
+    chair: {title:"上背舒缓", posture:"全程坐姿", cover:"shoulderBlade", segments:upperBackCourse,
+      description:"坐着活动肩部和上背，按舒服的幅度练。"},
+    standing: {title:"上背舒缓（站姿）", posture:"全程站姿", cover:"standingShoulderBlade", segments:upperStandingCourse,
+      description:"站稳后轻柔活动肩部和上背，双脚保持在原地。"}
+  }
+};
+const upperCourseModes = {chair:["chair"], standing:["standing"], both:["chair","standing"]};
 const painArea = scope => scope==="upper" ? "上背" : "腰背";
-const courseTitle = scope => scope==="upper" ? "上背舒缓" : "舒缓入门";
 const ratingValue = value => value==null ? "未记录" : `${value}/10`;
-const segmentsFor = report => report.scope==="upper" ? upperBackCourse : comfortCourse;
+const modesFor = report => report.scope==="upper" ? (upperCourseModes[report.upperClearance] ?? []) : ["chair","standing"];
+const courseFor = report => courses[report.scope]?.[report.courseMode ?? "chair"];
 function blankSession(){
-  return {page:"home", history:[], answers:{}, report:null, scenario:null, sessionLesson:null};
+  return {page:"home", history:[], answers:{}, assessmentId:null, report:null, scenario:null, sessionLesson:null};
 }
 let session = blankSession();
 let memberId = null;
 let loginMethod = null;
 let loginTrigger = null;
-const completedReports = new Map();
-const guestReports = new Map();
+const memberRecords = new Map();
+const guestRecords = new Map();
 let nextReportId = 0;
 let surface = "kiosk";
 let speed = 12;
@@ -113,11 +141,14 @@ function setPage(page){
   paint();
 }
 function matchingPrevious(){
-  return reportsFor(memberId,session.answers.scope).at(-1) ?? null;
+  return sameAreaHistory().at(-1) ?? null;
+}
+function sameAreaHistory(){
+  return assessmentHistory(session.answers.scope).filter(record=>record.id!==session.assessmentId);
 }
 function selectScope(scope){
   if (session.answers.scope !== scope) {
-    for (const key of ["pain","difficulty","impact"]) {
+    for (const key of ["pain","difficulty","impact","upperClearance"]) {
       delete session.answers[key];
     }
   }
@@ -137,15 +168,14 @@ function openRatings(){
   setPage("ratings");
 }
 function continueAfterRatings(){
+  if (!ratingsReady()) return;
   const {pain, difficulty} = session.answers;
-  if (pain==null || difficulty==null) return;
   const concerns = [];
   if (pain>=SELF_GUIDED_STOP_SCORE) concerns.push(`现在${painArea(session.answers.scope)}很不舒服`);
   if (difficulty>=SELF_GUIDED_STOP_SCORE) concerns.push("过去 7 天做日常活动很费力");
   if (concerns.length) {
     return setReport("refer",`你反馈${concerns.join("，")}。今天先暂停自助跟练。`);
   }
-  if (!session.answers.impact) return;
   if (session.answers.impact==="help") return setReport("refer","日常活动需要协助时，请先让专业人员评估适合的活动。");
   if (session.answers.impact==="seated") {
     return setReport("seated",session.answers.scope==="upper"
@@ -158,12 +188,13 @@ function startOver(){
   if (modal.open) modal.close();
   closeRetestLogin();
   session = blankSession();
-  guestReports.clear();
+  guestRecords.clear();
   surface = "kiosk";
   phone.replaceChildren();
   paint();
 }
 function setReport(kind, reason, urgency="", page="report"){
+  const fromRatings = session.page==="ratings";
   const earlySafety = session.page==="screening";
   const early = earlySafety || session.page==="scope";
   const {difficulty, pain} = early ? {} : session.answers;
@@ -173,7 +204,11 @@ function setReport(kind, reason, urgency="", page="report"){
     ? {pain:previousReport.pain, difficulty:previousReport.difficulty, dateLabel:previousReport.dateLabel}
     : null;
   const dateLabel = new Intl.DateTimeFormat("zh-CN", {month:"long",day:"numeric",hour:"2-digit",minute:"2-digit",hour12:false,timeZone:"Asia/Shanghai"}).format(new Date());
-  session.report = {id:++nextReportId, ownerId:memberId, dateLabel, kind, reason, urgency, scope, difficulty:difficulty ?? null, pain:pain ?? null, previous, training:null};
+  const id = fromRatings ? (session.assessmentId ??= ++nextReportId) : ++nextReportId;
+  const upperClearance = session.answers.upperClearance;
+  session.report = {id, ownerId:memberId, dateLabel, kind, reason, urgency, scope, difficulty:difficulty ?? null, pain:pain ?? null, previous, training:null, upperClearance};
+  if (page==="course") session.report.courseMode = modesFor(session.report)[0];
+  if (fromRatings) saveState(session.report);
   phone.replaceChildren();
   setPage(page);
 }
@@ -183,27 +218,31 @@ function canSaveReport(report){
 function saveReport(report){
   if (!canSaveReport(report)) return;
   report.ownerId ??= DEMO_MEMBER_ID;
-  completedReports.set(report.id, {...report});
+  saveState(report);
 }
-function reportsFor(ownerId, scope){
-  const history = ownerId ? completedReports : guestReports;
-  return Array.from(history.values()).filter(report =>
-    report.ownerId===ownerId && (!scope || report.scope===scope)).sort((a,b)=>a.id-b.id);
+function saveState({id, ownerId, dateLabel, scope, difficulty, pain}){
+  const records = ownerId ? memberRecords : guestRecords;
+  records.set(id, {id, ownerId, dateLabel, scope, difficulty, pain});
 }
-function latestReport(ownerId){
-  return reportsFor(ownerId).at(-1);
+function assessmentHistory(scope){
+  const records = memberId ? memberRecords : guestRecords;
+  return Array.from(records.values()).filter(record =>
+    record.ownerId===memberId && (!scope || record.scope===scope)).sort((a,b)=>a.id-b.id);
 }
-function showAssessmentEntry(page, completed=null){
+function latestRecord(){
+  return assessmentHistory().at(-1);
+}
+function showAssessmentEntry(page, current=null){
   const history = ["hub","intro","returning"].includes(session.page) ? [...session.history] : ["home"];
   if (modal.open) modal.close();
   closeRetestLogin();
-  session = {...blankSession(), page, history, report:completed};
+  session = {...blankSession(), page, history, report:current};
   surface = "kiosk";
   phone.replaceChildren();
   paint();
 }
-function enterAssessment(completed=null){
-  showAssessmentEntry(latestReport(memberId)?"returning":"intro",completed);
+function enterAssessment(current=null){
+  showAssessmentEntry(latestRecord()?"returning":"intro",current);
 }
 function openRetest(){
   if (memberId) return enterAssessment();
@@ -245,12 +284,12 @@ function closeRetestLogin(restoreFocus=false){
 }
 function finishLogin(){
   if (!loginMethod) return;
-  guestReports.clear();
+  guestRecords.clear();
   memberId = DEMO_MEMBER_ID;
-  const previous = latestReport(memberId);
+  const previous = latestRecord();
   enterAssessment();
   if (!previous) {
-    showDialog("还没有测评记录","完成一节跟练后，就可以在下次复测时对照。",
+    showDialog("还没有测评记录","完成首次状态记录后，下次复测就可以查看对照。",
       button("开始首次测评","startFirst") + button("返回","close","secondary"));
   }
 }
@@ -302,19 +341,19 @@ function hub(){
     button("开始检测","posture","primary posture-start"));
 }
 function chairSetupCard(){
-  return `<section class="chair-setup-card">
-    <h3>先准备一把椅子</h3>
+  return `<details class="chair-setup-card">
+    <summary>查看椅子摆放示范</summary>
     <div class="chair-video-cover">
       <canvas width="480" height="246" data-pose="chairSetup" role="img" aria-label="椅子摆在屏幕正前方，坐下后面向屏幕"></canvas>
       <span class="chair-video-caption">椅子摆放示范</span>
     </div>
     <p><strong>选一把稳固、无轮的椅子</strong>，坐下时双脚能踩实地面。</p>
     <p><strong>放在屏幕正前方</strong>，坐下时面向屏幕，周围留出起身空间。</p>
-  </section>`;
+  </details>`;
 }
 function intro(){
   return panel("运动测评",`${assessmentTabs("back")}<h2>腰背痛测评与康复</h2><p>了解腰背不适对活动的影响，看看今天适合怎么练。</p>
-    ${chairSetupCard()}
+    <p class="tile"><strong>站着或坐着都能测评</strong>选舒服的姿势回答问题。</p>
     <details class="source-card">
       <summary>了解测评依据</summary>
       <p>下腰背参考世界卫生组织（WHO）慢性腰痛指南。上背不适请先由专业人员评估，明确适合做哪些动作后，再选择跟练。</p>
@@ -328,15 +367,16 @@ function intro(){
 }
 
 function returning(){
-  const last = latestReport(memberId);
-  const completed = canSaveReport(session.report);
+  const current = session.report;
+  const completed = canSaveReport(current);
+  const last = current ?? latestRecord();
   return panel("运动测评",`${assessmentTabs("back")}<h2>腰背痛测评与康复</h2>
-    ${completed ? `<div class="tile"><strong>本次跟练已完成</strong>${courseTitle(last.scope)} · ${last.dateLabel}</div>` : "<p>从上次记录继续。</p>"}
-    <h3>${completed?"本次记录":"上次记录"}</h3><p class="caption">${last.dateLabel} · ${last.scope==="upper"?"上背":"下腰背"}</p>
+    ${completed ? `<div class="tile"><strong>本次跟练已完成</strong>${courseFor(last).title} · ${last.dateLabel}</div>` : ""}
+    <h3>${current?"本次记录":"上次记录"}</h3><p class="caption">${last.dateLabel} · ${last.scope==="upper"?"上背":"下腰背"}</p>
     <div class="metrics">
       <div>当时的不适<strong>${ratingValue(last.pain)}</strong></div>
       <div>过去 7 天的活动困难<strong>${ratingValue(last.difficulty)}</strong></div>
-    </div><p>这次先确认安全情况，再记录今天的感受。</p>`,
+    </div><p>站着或坐着都可以。先确认安全情况，再记录今天的感受。</p>`,
     button("开始复测","screening") + (completed ? button("扫码保存到手机","save","secondary") : ""));
 }
 function screening(){
@@ -365,9 +405,14 @@ function profile(){
       ["other","其他部位、多处不适，或说不清"]
     ],"scope")}
     ${session.answers.scope==="upper" ? `<section class="tile" id="upper-ready" tabindex="-1">
-      <h3>上背已经过专业评估吗？</h3>
-      <p>请确认医生或康复专业人员已评估、同意你做轻柔的上背坐姿活动，且症状没有变化。</p>
-      <div class="actions">${button("以上都确认","confirmUpper")}${button("未确认，或情况有变化","declineUpper","secondary")}</div>
+      <h3>专业人员同意你怎么练？</h3>
+      <p>如果医生或康复专业人员已评估你的上背不适，且症状没有变化，请选择他们同意的活动姿势。</p>
+      <div class="actions split">
+        ${button("可做坐姿","confirmUpper","secondary",'data-value="chair"')}
+        ${button("可做站姿","confirmUpper","secondary",'data-value="standing"')}
+        ${button("两种都可以","confirmUpper","secondary",'data-value="both"')}
+        ${button("未确认，或情况有变化","declineUpper","secondary")}
+      </div>
     </section>`:""}`);
 }
 const impactOptions = [
@@ -376,7 +421,7 @@ const impactOptions = [
   ["help","需要别人帮助，或做不了"]
 ];
 function historyScores(){
-  const history = reportsFor(memberId,session.answers.scope);
+  const history = sameAreaHistory();
   if (!history.length) return "<p class=\"caption\">首次记录 · 请按现在的感受选分。</p>";
   const first = history[0];
   const last = history.at(-1);
@@ -406,58 +451,81 @@ function ratings(){
 }
 function courseDetail(){
   const r = session.report;
+  const course = courseFor(r);
   const upper = r.scope==="upper";
-  return panel("AI 跟练", `<div class="course-cover">${art(upper?"shoulderBlade":"tilt")}</div>
-    <h2>${courseTitle(r.scope)}</h2>
-    <ul class="course-tags"><li>约 4 分钟</li><li>${upper?"全程坐姿":"坐站结合"}</li><li>需要稳固座椅</li></ul>
-    <p>${upper?"坐着活动肩部和上背，按舒服的幅度练。":"从轻柔坐姿活动开始，再练习起身和扶稳提踵。"} </p>
+  const standing = r.courseMode==="standing";
+  const modes = modesFor(r);
+  const modeOptions = modes.length>1 ? `<div class="course-modes" role="group" aria-label="选择跟练姿势">
+    ${modes.map(mode=>button(mode==="standing"?"站着练":upper?"坐着练":"有椅跟练","changeCourse","secondary",
+      `data-value="${mode}" aria-pressed="${r.courseMode===mode}"`)).join("")}
+  </div>` : "";
+  return panel("AI 跟练", `${modeOptions}<div class="course-cover">${art(course.cover)}</div>
+    <h2>${course.title}</h2>
+    <ul class="course-tags"><li>约 4 分钟</li><li>${course.posture}</li><li>${standing?"无需椅子":"需要稳固座椅"}</li></ul>
+    <p>${course.description}</p>
+    ${standing?'<p class="caption">课程演示 · 动作与时长待专业审核</p>':""}
     <div class="course-safety"><strong>练习提示</strong>
-      <p>用稳固、没有轮子的椅子，坐稳后双脚踩实地面。${upper?"":"近期有跌倒、站不稳或需要搀扶时，请保持坐姿。"}</p>
+      <p>${standing?"能独立站稳、无需扶持时再开始。近期跌倒或自觉站不稳时，可只查看测评结果。":`用稳固、没有轮子的椅子，坐稳后双脚踩实地面。${upper?"":"近期有跌倒、站不稳或需要搀扶时，请保持坐姿。"}`}</p>
       <p>不适加重或出现新症状时，选择「结束跟练」。</p>
     </div>
+    ${standing?"":chairSetupCard()}
     <h3>跟练内容</h3>
-    <ol class="course-segments">${segmentsFor(r).map(([,title])=>`<li>${title}</li>`).join("")}</ol>`,
-    button("开始跟练","start"));
+    <ol class="course-segments">${course.segments.map(([,title])=>`<li>${title}</li>`).join("")}</ol>`,
+    button(standing?"能站稳，开始跟练":"开始跟练","start") +
+    button(standing?"只看测评结果":"没有合适的椅子","assessmentOnly","secondary"));
 }
 function canStartLesson(){
-  return session.report?.kind==="light" && !session.report.training;
+  const r = session.report;
+  return r?.kind==="light" && !r.training && modesFor(r).includes(r.courseMode);
 }
 
 function reportPage(){
   const r = session.report;
   const urgent = r.kind==="urgent";
+  const assessmentOnly = session.page==="assessmentOnly";
+  const chairCourse = r.courseMode==="chair";
+  const standingAvailable = assessmentOnly && chairCourse && modesFor(r).includes("standing");
   const scores = r.pain!=null || r.difficulty!=null ? `<div class="metrics">
     <div>现在的${painArea(r.scope)}不适<strong>${r.pain==null?"未测":r.pain+"/10"}</strong>${r.previous?.pain!=null?`上次 ${r.previous.pain}/10`:""}</div>
     <div>日常活动困难程度<strong>${r.difficulty==null?"未测":r.difficulty+"/10"}</strong>过去 7 天${r.previous?.difficulty!=null?` · 上次 ${r.previous.difficulty}/10`:""}</div>
   </div>` : "";
-  return panel("本次测评结果",`<div class="result-block ${urgent?"urgent":"warn"}"><div class="overline">今日建议</div><h2>${resultLabels[r.kind]}</h2><p>${r.reason}</p></div>
+  const summary = assessmentOnly
+    ? `<div class="result-block"><h2>测评已完成</h2><p>本次状态已记录，下次复测时可对照。${standingAvailable ? "能独立站稳时，可查看站姿课程。" : chairCourse ? "备好稳固椅子后，可返回课程详情。" : ""}</p></div>`
+    : `<div class="result-block ${urgent?"urgent":"warn"}"><div class="overline">今日建议</div><h2>${resultLabels[r.kind]}</h2><p>${r.reason}</p></div>`;
+  return panel("本次测评结果",`${summary}
     ${scores}${r.previous?`<p class="caption">上次记录于 ${r.previous.dateLabel}。两项分数都来自你自己的感受。</p>`:""}`,
-    urgent ? button("返回首页","home","secondary") : "", !session.scenario);
+    assessmentOnly ? (standingAvailable ? button("查看站姿课程","showStanding") : "") +
+      button("返回腰背痛测评与康复","returnToAssessment","secondary") : urgent ? button("返回首页","home","secondary") : "",
+    assessmentOnly || !session.scenario);
 }
 function lessonResult(){
   const r = session.report;
   const complete = canSaveReport(r);
   const upper = r.scope==="upper";
+  const nextPractice = upper || r.courseMode==="standing"
+    ? "后续请按专业人员确认的安排练习。"
+    : "状态稳定、练后不适没有加重时，建议每天跟练 1 次。";
   return panel("AI 跟练结算",`<section class="lesson-result">
     <div class="result-user"><span aria-hidden="true">${r.userName.slice(0,1)}</span><strong>${r.userName}</strong></div>
-    <h2>${courseTitle(r.scope)}</h2>
+    <h2>${courseFor(r).title}</h2>
     <p class="caption">${upper?"上背跟练":"腰部舒缓跟练"} · ${trainingLabels[r.training]}</p>
     <div class="metrics">
       <div>跟练得分<strong>${r.lessonScore==null?"—":r.lessonScore+" 分"}</strong></div>
       <div>实际运动时长<strong>${timerText(r.lessonSeconds)}</strong></div>
     </div>
   </section>
-  ${complete ? `<p class="lesson-advice">${upper?"后续请按专业人员确认的安排练习。":"状态稳定、练后不适没有加重时，建议每天跟练 1 次。"}</p>` : ""}`,
-    button("返回腰背痛测评与康复","returnFromLesson") + (complete ? button("扫码保存到手机","save","secondary") : ""),false);
+  ${complete ? `<p class="lesson-advice">${nextPractice}</p>` : ""}`,
+    button("返回腰背痛测评与康复","returnToAssessment") + (complete ? button("扫码保存到手机","save","secondary") : ""),false);
 }
 function timerText(value){
   return Math.floor(value / 60) + ":" + String(Math.floor(value % 60)).padStart(2,"0");
 }
 function training(){
   const lesson = session.sessionLesson;
-  const segments = segmentsFor(session.report);
+  const course = courseFor(session.report);
+  const segments = course.segments;
   const segment = segments[lesson.segment];
-  return panel(session.report.scope==="upper"?"上背舒缓":"舒缓入门",`
+  return panel(course.title,`
     <div class="lesson-time"><span>第 ${lesson.segment+1} 段 / ${segments.length} 段</span><span id="lesson-time">${timerText(lesson.elapsed)} / ${timerText(LESSON_DURATION)}</span></div>
     <progress id="lesson-progress" class="lesson-progress" max="${LESSON_DURATION}" value="${lesson.elapsed}" aria-label="跟练进度"></progress>
     ${art(segment[3],true)}<h2>${segment[1]}</h2><p>${segment[2]}</p>
@@ -524,7 +592,7 @@ const pages = {
     <div class="posture-position" aria-hidden="true"><img src="体态检测_人体主视觉.png" alt=""><i></i></div>`,
     button("返回介绍","back","secondary")),
   screening, scope:profile, ratings, course:courseDetail,
-  report:reportPage,
+  report:reportPage, assessmentOnly:reportPage,
   lesson:training,
   lessonResult
 };
@@ -532,6 +600,7 @@ const pages = {
 function startLesson(){
   const userName = memberId===DEMO_MEMBER_ID ? "体验用户" : memberId ? "体验用户 B" : "游客";
   session.sessionLesson = {elapsed:0,segment:0,userName};
+  session.report.courseTitle = courseFor(session.report).title;
   setPage("lesson");
 }
 function requestStop(){
@@ -550,7 +619,7 @@ function finishLesson(complete){
   r.lessonScore = complete ? 86 : null; // 示例成绩。正式设备读取 AI 课程结算得分。
   if (complete) {
     if (memberId) saveReport(r);
-    else guestReports.set(r.id, {...r});
+    else saveState(r);
   }
   setPage("lessonResult");
 }
@@ -594,7 +663,7 @@ function lessonTick(){
   if (modal.open) return;
   l.elapsed = Math.min(LESSON_DURATION,l.elapsed + speed/4);
   if (l.elapsed>=LESSON_DURATION) return finishLesson(true);
-  const index = segmentsFor(session.report).findLastIndex(item=>item[0]<=l.elapsed);
+  const index = courseFor(session.report).segments.findLastIndex(item=>item[0]<=l.elapsed);
   if (l.segment!==index){
     l.segment = index;
     return paint(false);
@@ -606,7 +675,7 @@ function lessonTick(){
 function phaseFor(page){
   if (surface==="phone") return "phone";
   if (["home","senior","games","hub","intro","returning","posture"].includes(page)) return "entry";
-  if (["course","report"].includes(page)) return "result";
+  if (["course","report","assessmentOnly"].includes(page)) return "result";
   if (["lesson","lessonResult"].includes(page)) return "lesson";
   return "questions";
 }
@@ -640,7 +709,8 @@ function beginScreening(){
   const fromEntry = ["intro","returning"].includes(session.page);
   clearPreviousReport();
   session.answers = {};
-  if (!fromEntry) showAssessmentEntry(latestReport(memberId)?"returning":"intro");
+  session.assessmentId = null;
+  if (!fromEntry) showAssessmentEntry(latestRecord()?"returning":"intro");
   setPage("screening");
 }
 
@@ -672,7 +742,10 @@ function act(target){
     case "screeningClear": return setPage("scope");
     case "safetyConcern": return screeningConcern(value);
     case "confirmUpper":
-      if (session.page==="scope" && session.answers.scope==="upper") return openRatings();
+      if (session.page==="scope" && session.answers.scope==="upper" && Object.hasOwn(upperCourseModes,value)) {
+        session.answers.upperClearance = value;
+        return openRatings();
+      }
       return;
     case "declineUpper": return setReport("refer","请先让医生或康复专业人员评估上背不适，并确认哪些动作适合现在的情况。");
     case "impact": {
@@ -699,9 +772,23 @@ function act(target){
     }
     case "start":
       return session.page==="course" && canStartLesson() ? startLesson() : undefined;
+    case "changeCourse":
+      if (session.page!=="course" || !canStartLesson() || !modesFor(session.report).includes(value)) return;
+      session.report.courseMode = value;
+      paint(false);
+      screen.querySelector('.course-modes [aria-pressed="true"]')?.focus({preventScroll:true});
+      return;
+    case "assessmentOnly":
+      if (session.page !== "course" || !canStartLesson()) return;
+      saveState(session.report);
+      return setPage("assessmentOnly");
+    case "showStanding":
+      if (session.page!=="assessmentOnly" || !modesFor(session.report).includes("standing")) return;
+      session.report.courseMode = "standing";
+      return goBack();
     case "stop": return requestStop();
     case "confirmStop": modal.close(); return finishLesson(false);
-    case "returnFromLesson": return enterAssessment(canSaveReport(session.report) ? session.report : null);
+    case "returnToAssessment": return enterAssessment(session.report);
     case "save":
       if (!canSaveReport(session.report)) return;
       return showDialog("保存本次测评","用微信扫一扫，即可保存本次测评结果。",
@@ -734,9 +821,9 @@ document.querySelector("#presets").addEventListener("click",event=>{
 });
 document.querySelector("#reset").addEventListener("click",startOver);
 document.querySelector("#return-sample").addEventListener("click",()=>{
-  guestReports.clear();
+  guestRecords.clear();
   memberId = DEMO_MEMBER_ID;
-  if (!latestReport(memberId)) saveReport({
+  if (!latestRecord()) saveReport({
     id:0, ownerId:memberId, dateLabel:"11 月 9 日", kind:"light", scope:"lowerLong", pain:3, difficulty:4, training:"complete"
   });
   enterAssessment();
@@ -830,6 +917,43 @@ function drawSample(canvas){
     context.ellipse(246,215,123,12,0,0,Math.PI*2);
     context.fill();
     const motion = animated ? (1-Math.cos((now-starts)/680))/2 : .15;
+    if (pose==="standingTilt"){
+      const hip = [239 + motion*7,132];
+      line([[hip[0]-8,132],[228,168],[225,205],[238,209]],"#243b49",12);
+      line([hip,[250,170],[250,205],[267,209]],"#2c4b5d",12);
+      line([hip,[237,78]],"#168071",33);
+      line([[237,77],[249,104],[hip[0]+10,125]],"#b06e54",8);
+      line([[hip[0]-11,128+motion*5],[hip[0]+10,128-motion*5]],"#c0ebe2",4);
+      dot(239,48,16,"#c99175");
+      dot(236,42,13,"#465049");
+      if (animated) animationId = requestAnimationFrame(draw);
+      return;
+    }
+    if (pose.startsWith("standing")){
+      const cycle = animated ? Math.sin((now-starts)/790) : .45;
+      const bend = pose==="standingSideBend" ? 15*cycle : 0;
+      const turn = pose==="standingUpperTurn" ? 11*cycle : 0;
+      const roll = pose==="standingShoulderRoll" ? 7*motion : 0;
+      const retract = pose==="standingShoulderBlade" ? 9*motion : 0;
+      const center = 240 + bend + turn*.6;
+      const shoulderY = 75 - roll;
+      const shoulderWidth = 28 - Math.abs(turn)*.5;
+      line([[227,133],[221,169],[219,206],[207,209]],"#243b49",12);
+      line([[253,133],[259,169],[261,206],[273,209]],"#2c4b5d",12);
+      line([[226,132],[254,132]],"#117669",22);
+      line([[240,125],[center,shoulderY]],"#168071",41);
+      line([[center-shoulderWidth,shoulderY-bend*.35],[center,73-roll],[center+shoulderWidth,shoulderY+bend*.35]],"#168071",16);
+      line([[center-shoulderWidth,shoulderY+5-bend*.35],[center-shoulderWidth-8+retract,108],[208+retract,137-bend*.75]],"#b06e54",8);
+      line([[center+shoulderWidth,shoulderY+5+bend*.35],[center+shoulderWidth+8-retract,108],[272-retract,137+bend*.75]],"#b06e54",8);
+      dot(240+bend*1.4,shoulderY-28,16,"#c99175");
+      dot(240+bend*1.4,shoulderY-34,13,"#465049");
+      if (pose==="standingShoulderBlade") {
+        line([[center-15+retract*.5,83],[center-9+retract*.5,99]],"#c0ebe2",4);
+        line([[center+15-retract*.5,83],[center+9-retract*.5,99]],"#c0ebe2",4);
+      }
+      if (animated) animationId = requestAnimationFrame(draw);
+      return;
+    }
     if (["upperRest","shoulderRoll","shoulderBlade","upperTurn"].includes(pose)){
       const turn = pose==="upperTurn" && animated ? Math.sin((now-starts)/680) : 0;
       const rolling = pose==="shoulderRoll";
