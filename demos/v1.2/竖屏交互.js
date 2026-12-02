@@ -351,6 +351,13 @@ function chairSetupCard(){
 }
 const assessmentSources = [
   {
+    image:"腰背资料-中国指南.png",
+    height:958,
+    label:"《中国慢性腰背痛诊疗指南（2024版）》",
+    url:"https://rs.yiigle.com/cmaid/1496872",
+    summary:"外伤后出现背痛、下肢新发无力或排尿排便异常等情况，需要就医评估。疼痛可用数字评分（NRS）记录。活动受限可用 ODI、RMDQ 等功能量表评估。运动康复可纳入整体方案，由专业人员结合疼痛和活动能力安排适合的运动。"
+  },
+  {
     image:"腰背资料-WHO.png",
     height:904,
     label:"WHO 慢性原发性腰痛指南",
