@@ -98,6 +98,7 @@ let loginMethod = null;
 let loginTrigger = null;
 const memberRecords = new Map();
 const guestRecords = new Map();
+const mobileReports = new Map();
 let nextReportId = 0;
 let surface = "kiosk";
 let speed = 12;
@@ -139,10 +140,7 @@ function setPage(page){
   paint();
 }
 function matchingPrevious(){
-  return sameAreaHistory().at(-1) ?? null;
-}
-function sameAreaHistory(){
-  return assessmentHistory(session.answers.scope).filter(record=>record.id!==session.assessmentId);
+  return assessmentHistory(session.answers.scope).findLast(record=>record.id!==session.assessmentId) ?? null;
 }
 function selectScope(scope){
   if (session.answers.scope !== scope) {
@@ -205,7 +203,10 @@ function setReport(kind, reason, page="report"){
   const id = fromRatings ? (session.assessmentId ??= ++nextReportId) : ++nextReportId;
   const upperClearance = session.answers.upperClearance;
   session.report = {id, ownerId:memberId, dateLabel, kind, reason, scope, difficulty:difficulty ?? null, pain:pain ?? null, previous, training:null, upperClearance};
-  if (page==="course") session.report.courseMode = modesFor(session.report)[0];
+  if (page==="course") {
+    const modes = modesFor(session.report);
+    session.report.courseMode = modes.includes("standing") ? "standing" : modes[0];
+  }
   if (fromRatings) saveState(session.report);
   phone.replaceChildren();
   setPage(page);
@@ -213,10 +214,14 @@ function setReport(kind, reason, page="report"){
 function canSaveReport(report){
   return report?.training==="complete";
 }
-function saveReport(report){
+function claimMobileReport(report){
   if (!canSaveReport(report)) return;
-  report.ownerId ??= DEMO_MEMBER_ID;
-  saveState(report);
+  if (mobileReports.has(report.id)) return mobileReports.get(report.id);
+  const ownerId = report.ownerId ?? DEMO_MEMBER_ID;
+  const saved = {...report, ownerId};
+  mobileReports.set(report.id,saved);
+  saveState(saved);
+  return saved;
 }
 function saveState({id, ownerId, dateLabel, scope, difficulty, pain}){
   const records = ownerId ? memberRecords : guestRecords;
@@ -287,8 +292,8 @@ function finishLogin(){
   const previous = latestRecord();
   enterAssessment();
   if (!previous) {
-    showDialog("还没有测评记录","完成首次状态记录后，下次复测就可以查看对照。",
-      button("开始首次测评","startFirst") + button("返回","close","secondary"));
+    showDialog("暂无上次记录","完成状态记录后，下次复测就可以查看对照。",
+      button("开始测评","startFirst") + button("返回","close","secondary"));
   }
 }
 function clearPreviousReport(){
@@ -396,7 +401,7 @@ function intro(){
       </section>
       <div class="assessment-result-notes">
         <div><strong>AI 跟练</strong><span>可选有椅或站姿课程</span></div>
-        <div><strong>复测对照</strong><span>对照首次和上次状态</span></div>
+        <div><strong>复测对照</strong><span>查看上次测评记录</span></div>
       </div>
     </article>
     <details class="source-card assessment-sources">
@@ -410,17 +415,14 @@ function intro(){
 }
 
 function returning(){
-  const current = session.report;
-  const completed = canSaveReport(current);
-  const last = current ?? latestRecord();
+  const last = latestRecord();
   return panel("运动测评",`${assessmentTabs("back")}<h2>腰背痛测评与康复</h2>
-    ${completed ? `<div class="tile"><strong>本次跟练已完成</strong>${courseFor(last).title} · ${last.dateLabel}</div>` : ""}
-    <h3>${current?"本次记录":"上次记录"}</h3><p class="caption">${last.dateLabel} · ${last.scope==="upper"?"上背":"下腰背"}</p>
+    <h3>上次记录</h3><p class="caption">${last.dateLabel} · ${last.scope==="upper"?"上背":"下腰背"}</p>
     <div class="metrics">
       <div>当时的不适<strong>${ratingValue(last.pain)}</strong></div>
       <div>过去 7 天的活动困难<strong>${ratingValue(last.difficulty)}</strong></div>
     </div><p>站着或坐着都可以。先确认安全情况，再记录今天的感受。</p>`,
-    button("开始复测","screening") + (completed ? button("扫码保存到手机","save","secondary") : ""));
+    button("开始复测","screening") + (canSaveReport(session.report) ? button("扫码保存到手机","save","secondary") : ""));
 }
 function screening(){
   return panel("腰背痛测评与康复", `${track(25)}<div class="overline">第 1 步 · 初筛</div><h2>你有以下情况吗？</h2>
@@ -468,13 +470,10 @@ const impactOptions = [
   ["help","需要别人帮助，或做不了"]
 ];
 function historyScores(){
-  const history = sameAreaHistory();
-  if (!history.length) return "<p class=\"caption\">首次记录 · 请按现在的感受选分。</p>";
-  const first = history[0];
-  const last = history.at(-1);
-  const rows = first===last ? [["首次 · 上次",last]] : [["首次",first],["上次",last]];
-  return `<div class="status-history" aria-label="同部位历史记录">
-    ${rows.map(([label,r])=>`<div><strong>${label}</strong><small>${r.dateLabel}</small><span>不适 ${ratingValue(r.pain)} · 活动困难 ${ratingValue(r.difficulty)}</span></div>`).join("")}
+  const last = matchingPrevious();
+  if (!last) return "<p class=\"caption\">暂无上次记录。请按现在的感受选分。</p>";
+  return `<div class="status-history" aria-label="同部位上次记录">
+    <div><strong>上次记录</strong><small>${last.dateLabel}</small><span>不适 ${ratingValue(last.pain)} · 活动困难 ${ratingValue(last.difficulty)}</span></div>
   </div><p class="caption">下方是本次记录，已带入上次分数，请按今天的感受确认或修改。</p>`;
 }
 function ratingsReady(){
@@ -660,10 +659,8 @@ function finishLesson(complete){
   r.userName = userName;
   r.lessonSeconds = Math.floor(elapsed);
   r.lessonScore = complete ? 86 : null; // 示例成绩。正式设备读取 AI 课程结算得分。
-  if (complete) {
-    if (memberId) saveReport(r);
-    else saveState(r);
-  }
+  r.lessonAverageScore = complete ? 84 : null; // 原型示例。报告列表读取 AI 跟练平均分。
+  if (complete) saveState(r);
   setPage("lessonResult");
 }
 function goBackToCourse(){
@@ -671,17 +668,21 @@ function goBackToCourse(){
   session.page = "course";
   paint();
 }
-function allowPhone(){
-  if (!canSaveReport(session.report)) return;
+function allowPhone(opening="center"){
+  const account = memberId ?? DEMO_MEMBER_ID;
+  const current = session.report;
+  const pendingReport = canSaveReport(current) && (current.ownerId ?? DEMO_MEMBER_ID)===account ? current : null;
+  if (opening==="claim" && !pendingReport) return;
   surface = "phone";
-  if (!phone.firstChild) {
-    if (typeof window.createMobileReport==="function") phone.append(window.createMobileReport(session.report,{
-      onSave:saveReport,
-      onContinue:openRetest
-    }));
-    else phone.textContent = "报告暂时无法打开，请稍后重试。";
-  }
+  phone.replaceChildren(window.createMobileReportCenter({
+    savedReports:Array.from(mobileReports.values()).filter(report=>report.ownerId===account).sort((a,b)=>b.id-a.id),
+    pendingReport,
+    hasPostureExample:account===DEMO_MEMBER_ID,
+    opening,
+    onSave:claimMobileReport
+  }));
   paint();
+  phone.scrollTop = 0;
 }
 
 function scenario(name){
@@ -719,13 +720,12 @@ function phaseFor(page){
 function paint(focus=true){
   clearInterval(liveLessonTimer);
   cancelAnimationFrame(animationId);
-  const { page, report } = session;
+  const { page } = session;
   const active = surface==="phone";
   screen.hidden = active;
   phone.hidden = !active;
   kioskButton.setAttribute("aria-pressed",!active);
   phoneButton.setAttribute("aria-pressed",active);
-  phoneButton.disabled = !canSaveReport(report);
   document.querySelector("#pace-tool").hidden = active || page!=="lesson";
   document.querySelector("#posture-reference").hidden = active || !(page==="hub" || page==="posture");
   document.querySelector("#device-account").textContent = memberId ? "设备已登录" : "设备未登录";
@@ -827,7 +827,7 @@ function act(target){
       return showDialog("保存本次测评","用微信扫一扫，即可保存本次测评结果。",
         button("查看手机报告","phone") + button("返回结果","close","secondary"),
         '<div class="qr-placeholder">微信扫一扫</div>');
-    case "phone": modal.close(); return allowPhone();
+    case "phone": modal.close(); return allowPhone("claim");
     case "close": return modal.close();
     default: if (Object.hasOwn(pages,action)) return setPage(action);
   }
@@ -856,8 +856,8 @@ document.querySelector("#reset").addEventListener("click",startOver);
 document.querySelector("#return-sample").addEventListener("click",()=>{
   guestRecords.clear();
   memberId = DEMO_MEMBER_ID;
-  if (!latestRecord()) saveReport({
-    id:0, ownerId:memberId, dateLabel:"11 月 9 日", kind:"light", scope:"lowerLong", pain:3, difficulty:4, training:"complete"
+  if (!latestRecord()) saveState({
+    id:0, ownerId:memberId, dateLabel:"11 月 9 日", scope:"lowerLong", pain:3, difficulty:4
   });
   enterAssessment();
 });
@@ -873,7 +873,7 @@ document.querySelector("#login-success").addEventListener("click",finishLogin);
 document.querySelector("#login-failure").addEventListener("click",()=>{
   if (loginMethod) showRetestLogin("failed");
 });
-phoneButton.addEventListener("click",allowPhone);
+phoneButton.addEventListener("click",()=>allowPhone());
 kioskButton.addEventListener("click",()=>{surface="kiosk";paint();});
 document.querySelector("#speed").addEventListener("click",event=>{
   speed = speed===12 ? 1:12;
