@@ -386,8 +386,8 @@ function intro(){
         <canvas width="164" height="216" data-pose="backOverview" aria-hidden="true"></canvas>
         <h2>腰背痛测评与康复</h2>
         <dl>
-          <div><dt>上背与下腰背</dt><dd>记录不适程度及对日常活动的影响</dd></div>
-          <div><dt>坐着或站着都能测评</dt><dd>选舒服的姿势回答问题</dd></div>
+          <div><dt>3步完成简单测评和记录</dt><dd>记录不适程度及对日常活动的影响</dd></div>
+          <div><dt>3分钟学会日常康复训练动作</dt><dd>无论站着或者坐着，都能完成康复动作学习</dd></div>
         </dl>
       </section>
       <section class="assessment-flow">

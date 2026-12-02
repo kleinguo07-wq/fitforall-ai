@@ -123,7 +123,7 @@ a.game-tile:hover{filter:brightness(1.09)}
 .assessment-hero dt{font-size:17px;font-weight:750;color:#afecff;line-height:1.15}
 .assessment-hero dt b{font-size:29px}
 .assessment-hero dd{font-size:13px;line-height:1.45;color:#e2efff;margin:3px 0 0}
-.back-hero dl{max-width:72%}
+.back-hero dl{max-width:72%;text-wrap:balance}
 .back-hero canvas{position:absolute;z-index:-1;right:-4px;bottom:0;width:33%;height:calc(100% - 38px);object-fit:contain;object-position:right bottom}
 .assessment-flow{margin:1px 0 10px}
 .screen .assessment-flow h3{margin:0 0 5px;font-size:14px;color:#eff8ff}
