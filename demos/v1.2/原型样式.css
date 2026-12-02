@@ -115,21 +115,27 @@ a.game-tile:hover{filter:brightness(1.09)}
 .assessment-tabs{display:grid;grid-template-columns:1fr 1.16fr;gap:4px;background:#e9eff3;border:1px solid var(--line);border-radius:14px;padding:4px;margin-bottom:14px}
 .assessment-tab{padding:8px 4px;min-height:42px;border:0;border-radius:10px;background:transparent;color:#405b6e;font-size:15px;font-weight:720}
 .assessment-tab[aria-pressed=true]{background:#164c83;color:white}
-.posture-overview{overflow:hidden;border-radius:16px;color:#fff;background:linear-gradient(0deg,#0750aa 0%,#072b62 59%,#001935 100%);padding:0 13px 13px}
-.posture-hero{position:relative;min-height:192px;padding:18px 3px 12px;isolation:isolate}
+.assessment-overview{overflow:hidden;border-radius:16px;color:#fff;background:linear-gradient(0deg,#0750aa 0%,#072b62 59%,#001935 100%);padding:0 13px 13px}
+.assessment-hero{position:relative;min-height:192px;padding:18px 3px 12px;isolation:isolate}
 .posture-hero img{position:absolute;z-index:-1;right:-10px;bottom:0;width:65%;height:100%;object-fit:contain;object-position:100% 100%}
-.screen .posture-hero h2{margin:0 0 12px;font-size:clamp(23px,2.45vw,33px);color:white}
-.posture-hero dl{display:grid;gap:9px;margin:0}
-.posture-hero dt{font-size:17px;font-weight:750;color:#afecff;line-height:1.15}
-.posture-hero dt b{font-size:29px}
-.posture-hero dd{font-size:13px;line-height:1.45;color:#e2efff;margin:3px 0 0}
-.posture-video{margin:1px 0 10px}
-.screen .posture-video h3{margin:0 0 5px;font-size:14px;color:#eff8ff}
-.posture-flow{padding:15px 10px;border-radius:10px;background:#001935;color:#e7f5ff;text-align:center;font-size:14px;line-height:1.5}
-.posture-result-notes{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-.posture-result-notes>div{background:#ffffff20;border:1px solid #ffffff20;border-radius:9px;padding:8px;display:grid;gap:3px}
-.posture-result-notes strong{font-size:13px;line-height:1.35}
-.posture-result-notes span{font-size:11px;line-height:1.35;color:#e2efff}
+.screen .assessment-hero h2{margin:0 0 12px;font-size:clamp(23px,2.45vw,33px);color:white}
+.assessment-hero dl{display:grid;gap:9px;margin:0}
+.assessment-hero dt{font-size:17px;font-weight:750;color:#afecff;line-height:1.15}
+.assessment-hero dt b{font-size:29px}
+.assessment-hero dd{font-size:13px;line-height:1.45;color:#e2efff;margin:3px 0 0}
+.back-hero dl{max-width:72%}
+.back-hero canvas{position:absolute;z-index:-1;right:-4px;bottom:0;width:33%;height:calc(100% - 38px);object-fit:contain;object-position:right bottom}
+.assessment-flow{margin:1px 0 10px}
+.screen .assessment-flow h3{margin:0 0 5px;font-size:14px;color:#eff8ff}
+.assessment-flow-summary{padding:15px 10px;border-radius:10px;background:#001935;color:#e7f5ff;text-align:center;font-size:14px;line-height:1.5}
+.assessment-result-notes{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.assessment-result-notes>div{background:#ffffff20;border:1px solid #ffffff20;border-radius:9px;padding:8px;display:grid;gap:3px}
+.assessment-result-notes strong{font-size:13px;line-height:1.35}
+.assessment-result-notes span{font-size:11px;line-height:1.35;color:#e2efff}
+.assessment-sources{margin-top:15px}
+.assessment-source{margin:12px 0 16px}
+.assessment-source img{display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--line)}
+.assessment-source figcaption{margin:6px 2px 0}
 .posture-start{background:#1f5dbe}
 .posture-start:hover{background:#174b9e}
 .posture-position{position:relative;display:grid;place-items:center;overflow:hidden;height:clamp(215px,41svh,380px);border-radius:15px;background:linear-gradient(180deg,#021d42,#0c438b)}
