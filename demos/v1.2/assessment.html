@@ -4,17 +4,17 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>全民健身机 v1.2 · 运动测评原型</title>
-  <link rel="stylesheet" href="原型样式.css?v=fecef27abb">
+  <link rel="stylesheet" href="原型样式.css?v=ef2d47e7bf">
   <script defer src="评分参考.js"></script>
   <script defer src="手机端报告.js?v=29b1fd68ca"></script>
-  <script defer src="竖屏交互.js?v=cb0247e265"></script>
+  <script defer src="竖屏交互.js?v=d315d85b28"></script>
 </head>
 <body>
   <main class="workspace">
     <aside class="intro">
       <div class="eyebrow">交互原型</div>
       <h1>运动测评</h1>
-      <p>从设备首页开始，看看用户如何了解今天适合做什么，以及练过之后怎么跟进。</p>
+      <p>从设备首页开始，体验测评、AI 跟练和手机报告。</p>
       <div class="journey" aria-label="体验进度">
         <div data-phase="entry"><span></span>找到测评入口</div>
         <div data-phase="questions"><span></span>完成初筛与状态记录</div>
@@ -34,7 +34,6 @@
       <div class="frame" id="frame">
         <div class="screen" id="screen"></div>
         <div class="phone-view" id="phone" hidden></div>
-        <dialog id="retest-login" class="retest-login" aria-labelledby="login-title"></dialog>
       </div>
     </section>
     <aside class="presets" aria-labelledby="preset-title">
@@ -47,14 +46,9 @@
       </div>
       <div class="review-tool account-tools">
         <h3 id="device-account">设备未登录</h3>
-        <button type="button" id="return-sample">模拟同一用户再次到访</button>
+        <button type="button" id="member-sample">模拟体验用户登录</button>
         <button type="button" id="empty-account-sample">模拟另一个账号登录</button>
         <button type="button" id="logout-sample" hidden>退出登录</button>
-      </div>
-      <div class="review-tool account-tools" id="login-result-tool" hidden>
-        <h3>登录结果演示</h3>
-        <button type="button" id="login-success">模拟登录成功</button>
-        <button type="button" id="login-failure">模拟登录失败</button>
       </div>
       <div class="review-tool" id="posture-reference" hidden>
         <a href="assessment-requirements.html" target="_blank" rel="noopener">查看运动测评需求 ↗</a>
