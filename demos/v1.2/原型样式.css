@@ -128,6 +128,9 @@ a.game-tile:hover{filter:brightness(1.09)}
 .assessment-flow{margin:1px 0 10px}
 .screen .assessment-flow h3{margin:0 0 5px;font-size:14px;color:#eff8ff}
 .assessment-flow-summary{padding:15px 10px;border-radius:10px;background:#001935;color:#e7f5ff;text-align:center;font-size:14px;line-height:1.5}
+.assessment-video-placeholder{display:grid;place-items:center;aspect-ratio:16/9;border:1px solid #83bbff40;border-radius:10px;background:#001935;color:#e7f5ff}
+.assessment-video-placeholder span{display:grid;place-items:center;width:48px;aspect-ratio:1;border:1px solid #e7f5ff66;border-radius:50%;background:#e7f5ff12}
+.assessment-video-placeholder span::before{content:"";margin-left:3px;border-top:8px solid transparent;border-bottom:8px solid transparent;border-left:12px solid currentColor}
 .assessment-result-notes{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .assessment-result-notes>div{background:#ffffff20;border:1px solid #ffffff20;border-radius:9px;padding:8px;display:grid;gap:3px}
 .assessment-result-notes strong{font-size:13px;line-height:1.35}
@@ -135,7 +138,7 @@ a.game-tile:hover{filter:brightness(1.09)}
 .assessment-sources{margin-top:15px}
 .assessment-source{margin:12px 0 16px}
 .assessment-source img{display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--line)}
-.assessment-source figcaption{margin:6px 2px 0}
+.assessment-source figcaption{margin:6px 2px 0;color:var(--muted);font-size:13px;line-height:1.45}
 .posture-start{background:#1f5dbe}
 .posture-start:hover{background:#174b9e}
 .posture-position{position:relative;display:grid;place-items:center;overflow:hidden;height:clamp(215px,41svh,380px);border-radius:15px;background:linear-gradient(180deg,#021d42,#0c438b)}

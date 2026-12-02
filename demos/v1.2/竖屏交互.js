@@ -354,28 +354,28 @@ const assessmentSources = [
     image:"腰背资料-中国指南.png",
     height:958,
     label:"《中国慢性腰背痛诊疗指南（2024版）》",
-    url:"https://rs.yiigle.com/cmaid/1496872",
+    originalTitle:"中国慢性腰背痛诊疗指南（2024版）",
     summary:"外伤后出现背痛、下肢新发无力或排尿排便异常等情况，需要就医评估。疼痛可用数字评分（NRS）记录。活动受限可用 ODI、RMDQ 等功能量表评估。运动康复可纳入整体方案，由专业人员结合疼痛和活动能力安排适合的运动。"
   },
   {
     image:"腰背资料-WHO.png",
     height:904,
     label:"WHO 慢性原发性腰痛指南",
-    url:"https://www.who.int/publications/i/item/9789240081789",
+    originalTitle:"WHO guideline for non-surgical management of chronic primary low back pain in adults in primary and community care settings",
     summary:"适用人群：成人慢性原发性下腰痛，包括老年人。疼痛持续或反复超过 3 个月，且无其他疾病或病况可以解释。结构化运动可作为整体照护的一部分，属于有条件推荐。由专业人员评估，结合身体能力、生活情况和偏好安排。"
   },
   {
     image:"腰背资料-NHS.png",
     height:1012,
     label:"NHS 背痛就医提示",
-    url:"https://www.nhs.uk/conditions/back-pain/",
+    originalTitle:"Back pain",
     summary:"立即就医：背痛伴胸痛、双腿疼痛或麻木无力、会阴或肛周麻木、排尿排便异常，或严重事故后开始背痛。尽快就医：疼痛突然变得剧烈或迅速加重，或伴发热、发冷、全身不适。肩胛骨之间疼痛、影响日常活动或数周未好转时，咨询医生。活动中疼痛加重时，先停止。"
   },
   {
     image:"腰背资料-CUH.png",
     height:850,
     label:"剑桥大学医院胸椎活动资料",
-    url:"https://www.cuh.nhs.uk/patient-information/thoracic-spine-exercises/",
+    originalTitle:"Thoracic spine exercises",
     summary:"胸椎位于脊柱中段。这份资料聚焦这一段的活动。原文有坐姿上背弯曲、伸展和向两侧转动等动作示例。按照物理治疗师指导练习。动作引起疼痛时，咨询物理治疗师或医生。"
   }
 ];
@@ -392,7 +392,7 @@ function intro(){
       </section>
       <section class="assessment-flow">
         <h3>流程介绍</h3>
-        <div class="assessment-flow-summary">初筛 → 状态记录 → 查看课程或建议</div>
+        <div class="assessment-video-placeholder" role="img" aria-label="腰背痛测评流程视频示意"><span aria-hidden="true"></span></div>
       </section>
       <div class="assessment-result-notes">
         <div><strong>AI 跟练</strong><span>可选有椅或站姿课程</span></div>
@@ -401,9 +401,9 @@ function intro(){
     </article>
     <details class="source-card assessment-sources">
       <summary>了解测评依据</summary>
-      ${assessmentSources.map(({image,height,label,url,summary})=>`<figure class="assessment-source">
+      ${assessmentSources.map(({image,height,label,originalTitle,summary})=>`<figure class="assessment-source">
         <img src="${image}" width="880" height="${height}" alt="${label}。 ${summary}" loading="lazy">
-        <figcaption><a href="${url}" target="_blank" rel="noopener">查看${label}原文 ↗</a></figcaption>
+        <figcaption>原文 · ${originalTitle}</figcaption>
       </figure>`).join("")}
     </details>`,
     button("开始测评","screening") + (!memberId ? button("复测","retest","secondary") : ""));
