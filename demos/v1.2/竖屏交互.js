@@ -512,14 +512,14 @@ function courseDetail(){
     <p>${course.description}</p>
     ${standing?'<p class="caption">课程演示 · 动作与时长待专业审核</p>':""}
     <div class="course-safety"><strong>练习提示</strong>
-      <p>${standing?"能独立站稳、无需扶持时再开始。近期跌倒或自觉站不稳时，可只查看测评结果。":`用稳固、没有轮子的椅子，坐稳后双脚踩实地面。${upper?"":"近期有跌倒、站不稳或需要搀扶时，请保持坐姿。"}`}</p>
+      <p>${standing?"能独立站稳、无需扶持时再开始。近期跌倒或自觉站不稳时，可选「不跟练」查看测评结果。":`用稳固、没有轮子的椅子，坐稳后双脚踩实地面。${upper?"":"近期有跌倒、站不稳或需要搀扶时，请保持坐姿。"}`}</p>
       <p>不适加重或出现新症状时，选择「结束跟练」。</p>
     </div>
     ${standing?"":chairSetupCard()}
     <h3>跟练内容</h3>
     <ol class="course-segments">${course.segments.map(([,title])=>`<li>${title}</li>`).join("")}</ol>`,
     button(standing?"能站稳，开始跟练":"开始跟练","start") +
-    button(standing?"只看测评结果":"没有合适的椅子","assessmentOnly","secondary"));
+    button("不跟练","assessmentOnly","secondary"));
 }
 function canStartLesson(){
   const r = session.report;
@@ -529,19 +529,16 @@ function canStartLesson(){
 function reportPage(){
   const r = session.report;
   const assessmentOnly = session.page==="assessmentOnly";
-  const chairCourse = r.courseMode==="chair";
-  const standingAvailable = assessmentOnly && chairCourse && modesFor(r).includes("standing");
   const scores = r.pain!=null || r.difficulty!=null ? `<div class="metrics">
     <div>现在的${painArea(r.scope)}不适<strong>${r.pain==null?"未测":r.pain+"/10"}</strong>${r.previous?.pain!=null?`上次 ${r.previous.pain}/10`:""}</div>
     <div>日常活动困难程度<strong>${r.difficulty==null?"未测":r.difficulty+"/10"}</strong>过去 7 天${r.previous?.difficulty!=null?` · 上次 ${r.previous.difficulty}/10`:""}</div>
   </div>` : "";
   const summary = assessmentOnly
-    ? `<div class="result-block"><h2>测评已完成</h2><p>本次状态已记录，下次复测时可对照。${standingAvailable ? "能独立站稳时，可查看站姿课程。" : chairCourse ? "备好稳固椅子后，可返回课程详情。" : ""}</p></div>`
+    ? `<div class="result-block"><h2>测评已完成</h2><p>本次状态已记录，下次复测时可对照。</p></div>`
     : `<div class="result-block warn"><div class="overline">今日建议</div><h2>${resultLabels[r.kind]}</h2><p>${r.reason}</p></div>`;
   return panel("本次测评结果",`${summary}
     ${scores}${r.previous?`<p class="caption">上次记录于 ${r.previous.dateLabel}。两项分数都来自你自己的感受。</p>`:""}`,
-    assessmentOnly ? (standingAvailable ? button("查看站姿课程","showStanding") : "") +
-      button("返回腰背痛测评与康复","returnToAssessment","secondary") : "",
+    assessmentOnly ? button("返回腰背痛测评与康复","returnToAssessment","secondary") : "",
     assessmentOnly || !session.scenario);
 }
 function lessonResult(){
@@ -822,10 +819,6 @@ function act(target){
       if (session.page !== "course" || !canStartLesson()) return;
       saveState(session.report);
       return setPage("assessmentOnly");
-    case "showStanding":
-      if (session.page!=="assessmentOnly" || !modesFor(session.report).includes("standing")) return;
-      session.report.courseMode = "standing";
-      return goBack();
     case "stop": return requestStop();
     case "confirmStop": modal.close(); return finishLesson(false);
     case "returnToAssessment": return enterAssessment(session.report);
