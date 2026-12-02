@@ -316,8 +316,8 @@ function assessmentTabs(active){
 }
 function hub(){
   return panel("运动测评",`${assessmentTabs("posture")}
-    <article class="posture-overview">
-      <section class="posture-hero">
+    <article class="assessment-overview">
+      <section class="assessment-hero posture-hero">
         <img src="体态检测_人体主视觉.png" alt="">
         <div class="posture-hero-copy">
           <h2>AI 智能体态检测</h2>
@@ -327,11 +327,11 @@ function hub(){
           </dl>
         </div>
       </section>
-      <section class="posture-video">
+      <section class="assessment-flow">
         <h3>流程介绍</h3>
-        <div class="posture-flow">正面站位 → 侧面扫描 → 查看报告</div>
+        <div class="assessment-flow-summary">正面站位 → 侧面扫描 → 查看报告</div>
       </section>
-      <div class="posture-result-notes">
+      <div class="assessment-result-notes">
         <div><strong>体态健康评分</strong><span>查看各项体态结果</span></div>
         <div><strong>个性化改善建议</strong><span>了解适合的改善方向</span></div>
       </div>
@@ -349,17 +349,55 @@ function chairSetupCard(){
     <p><strong>放在屏幕正前方</strong>，坐下时面向屏幕，周围留出起身空间。</p>
   </details>`;
 }
+const assessmentSources = [
+  {
+    image:"腰背资料-WHO.png",
+    height:904,
+    label:"WHO 慢性原发性腰痛指南",
+    url:"https://www.who.int/publications/i/item/9789240081789",
+    summary:"适用人群：成人慢性原发性下腰痛，包括老年人。疼痛持续或反复超过 3 个月，且无其他疾病或病况可以解释。结构化运动可作为整体照护的一部分，属于有条件推荐。由专业人员评估，结合身体能力、生活情况和偏好安排。"
+  },
+  {
+    image:"腰背资料-NHS.png",
+    height:1012,
+    label:"NHS 背痛就医提示",
+    url:"https://www.nhs.uk/conditions/back-pain/",
+    summary:"立即就医：背痛伴胸痛、双腿疼痛或麻木无力、会阴或肛周麻木、排尿排便异常，或严重事故后开始背痛。尽快就医：疼痛突然变得剧烈或迅速加重，或伴发热、发冷、全身不适。肩胛骨之间疼痛、影响日常活动或数周未好转时，咨询医生。活动中疼痛加重时，先停止。"
+  },
+  {
+    image:"腰背资料-CUH.png",
+    height:850,
+    label:"剑桥大学医院胸椎活动资料",
+    url:"https://www.cuh.nhs.uk/patient-information/thoracic-spine-exercises/",
+    summary:"胸椎位于脊柱中段。这份资料聚焦这一段的活动。原文有坐姿上背弯曲、伸展和向两侧转动等动作示例。按照物理治疗师指导练习。动作引起疼痛时，咨询物理治疗师或医生。"
+  }
+];
 function intro(){
-  return panel("运动测评",`${assessmentTabs("back")}<h2>腰背痛测评与康复</h2><p>了解腰背不适对活动的影响，看看今天适合怎么练。</p>
-    <p class="tile"><strong>站着或坐着都能测评</strong>选舒服的姿势回答问题。</p>
-    <details class="source-card">
+  return panel("运动测评",`${assessmentTabs("back")}
+    <article class="assessment-overview back-overview">
+      <section class="assessment-hero back-hero">
+        <canvas width="164" height="216" data-pose="backOverview" aria-hidden="true"></canvas>
+        <h2>腰背痛测评与康复</h2>
+        <dl>
+          <div><dt>上背与下腰背</dt><dd>记录不适程度及对日常活动的影响</dd></div>
+          <div><dt>坐着或站着都能测评</dt><dd>选舒服的姿势回答问题</dd></div>
+        </dl>
+      </section>
+      <section class="assessment-flow">
+        <h3>流程介绍</h3>
+        <div class="assessment-flow-summary">初筛 → 状态记录 → 查看课程或建议</div>
+      </section>
+      <div class="assessment-result-notes">
+        <div><strong>AI 跟练</strong><span>可选有椅或站姿课程</span></div>
+        <div><strong>复测对照</strong><span>对照首次和上次状态</span></div>
+      </div>
+    </article>
+    <details class="source-card assessment-sources">
       <summary>了解测评依据</summary>
-      <p>下腰背参考世界卫生组织（WHO）慢性腰痛指南。上背不适请先由专业人员评估，明确适合做哪些动作后，再选择跟练。</p>
-      <ul class="bullets">
-        <li><a href="https://www.who.int/publications/i/item/9789240081789" target="_blank" rel="noopener">WHO 慢性原发性腰痛指南 ↗</a></li>
-        <li><a href="https://www.nhs.uk/conditions/back-pain/" target="_blank" rel="noopener">NHS 背痛就医提示 ↗</a></li>
-        <li><a href="https://www.cuh.nhs.uk/patient-information/thoracic-spine-exercises/" target="_blank" rel="noopener">剑桥大学医院上背活动资料 ↗</a></li>
-      </ul>
+      ${assessmentSources.map(({image,height,label,url,summary})=>`<figure class="assessment-source">
+        <img src="${image}" width="880" height="${height}" alt="${label}。 ${summary}" loading="lazy">
+        <figcaption><a href="${url}" target="_blank" rel="noopener">查看${label}原文 ↗</a></figcaption>
+      </figure>`).join("")}
     </details>`,
     button("开始测评","screening") + (!memberId ? button("复测","retest","secondary") : ""));
 }
@@ -889,22 +927,36 @@ function drawSample(canvas){
       context.fillText("屏幕",351,221);
       return;
     }
-    if (pose==="body"){
-      dot(214,46,24,"#84a7a4");
-      line([[214,57],[214,191]],"#84a7a4",40);
-      line([[171,93],[202,82],[226,82],[258,93]],"#84a7a4",23);
-      line([[169,98],[154,135],[150,168]],"#84a7a4",16);
-      line([[260,98],[272,135],[278,168]],"#84a7a4",16);
-      line([[204,186],[199,223]],"#84a7a4",18);
-      line([[225,186],[228,223]],"#84a7a4",18);
-      line([[197,114],[231,114]],"#396b73",28);
-      line([[198,160],[231,160]],"#167365",27);
-      line([[230,114],[282,114]],"#396b73",2);
-      line([[231,160],[282,160]],"#167365",2);
-      context.font = "600 22px sans-serif";
-      context.fillStyle="#254958";
-      context.fillText("上背",294,121);
-      context.fillText("下腰背",294,167);
+    if (pose==="backOverview"){
+      const halo = context.createRadialGradient(82,102,16,82,102,82);
+      halo.addColorStop(0,"#62d4ff55");
+      halo.addColorStop(1,"#62d4ff00");
+      context.fillStyle=halo;
+      context.fillRect(0,0,164,200);
+
+      const body = context.createLinearGradient(48,0,116,0);
+      body.addColorStop(0,"#65a7db");
+      body.addColorStop(.48,"#d8edff");
+      body.addColorStop(1,"#639ed5");
+      dot(82,27,15,body);
+      line([[82,32],[82,58]],body,17);
+      line([[55,58],[44,89],[39,119]],body,13);
+      line([[109,58],[120,89],[125,119]],body,13);
+      line([[68,125],[65,161],[63,196],[60,201]],body,14);
+      line([[96,125],[99,161],[101,196],[104,201]],body,14);
+      context.fillStyle=body;
+      context.beginPath();
+      context.moveTo(82,45);
+      context.bezierCurveTo(67,45,51,49,52,61);
+      context.bezierCurveTo(54,80,63,90,61,113);
+      context.bezierCurveTo(59,136,105,136,103,113);
+      context.bezierCurveTo(101,90,110,80,112,61);
+      context.bezierCurveTo(113,49,97,45,82,45);
+      context.fill();
+
+      line([[65,70],[99,70]],"#58d7ef",16);
+      line([[68,105],[96,105]],"#78e9ca",15);
+      line([[82,51],[82,121]],"#ffffff9c",2);
       return;
     }
     context.fillStyle="#74918744";
