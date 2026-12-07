@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>腰背痛测评问卷分流脑图 · 全民健身机 v1.2</title>
+<style>
+:root{color-scheme:light;--ink:#132a3a;--muted:#475d6c;--line:#d2dfe7;--blue:#194d80;--blue-bg:#edf5fd;--teal:#105d4f;--teal-bg:#e9f5f0;--amber:#78401b;--amber-bg:#fff3e6;--red:#87343a;--red-bg:#fbeef0}
+*{box-sizing:border-box}
+body{margin:0;background:#edf2f6;color:var(--ink);font:15px/1.55 system-ui,"PingFang SC","Microsoft YaHei",sans-serif}
+main{width:min(100% - 48px,1560px);margin:34px auto}
+h1,h2,h3,p,ul{margin:0}
+h1{font-size:clamp(27px,3vw,43px);line-height:1.18;letter-spacing:-.025em}
+h2{font-size:20px;line-height:1.35}
+h3{font-size:16px;line-height:1.42}
+a{color:var(--blue);text-underline-offset:3px}
+.eyebrow{margin-bottom:7px;color:var(--blue);font-size:13px;font-weight:740}
+.lead{margin-top:9px;color:var(--muted)}
+.map{display:grid;grid-template-columns:1fr 1.04fr 1.16fr 1fr;align-items:start;gap:18px;margin:26px 0 18px}
+.phase{position:relative;min-width:0;border:1px solid var(--line);border-radius:14px;background:#fff}
+.phase:not(:last-child)::after{position:absolute;z-index:1;top:26px;left:100%;width:18px;color:var(--blue);content:"→";font-weight:800;text-align:center}
+.phase header{display:flex;align-items:flex-start;gap:9px;min-height:69px;padding:14px 13px;background:#173c58;color:#fff;border-radius:13px 13px 0 0}
+.phase header small{display:block;font-size:12px;color:#d7e8f6}
+.ordinal{display:grid;place-items:center;flex:none;width:27px;height:27px;background:#d9e9f7;color:#173c58;border-radius:50%;font-size:12px;font-weight:800}
+.content{display:grid;gap:11px;padding:13px}
+.question{font-size:14px;font-weight:720}
+.question-label,.branch-label{display:block;margin-bottom:4px;color:var(--muted);font-size:12px;font-weight:650}
+.branches{display:grid;gap:9px;padding:0 0 0 11px;border-left:1px solid #acc4d5;list-style:none}
+.branches>li{position:relative}
+.branches>li::before{content:"";position:absolute;top:18px;left:-12px;width:11px;border-top:1px solid #acc4d5}
+.option,.rule,.notice{padding:8px 9px;border:1px solid var(--line);border-radius:9px;background:#f8fafc}
+.option strong,.rule strong{display:block;font-size:14px;line-height:1.4}
+.outcome{display:block;margin-top:4px;color:var(--blue);font-size:13px;font-weight:720}
+.outcome-link{text-decoration:underline;text-underline-offset:3px}
+.outcome-link:focus-visible,.lead a:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:3px}
+.result-id{display:inline-block;margin-right:4px;padding:0 4px;border:1px solid #d7a87c;border-radius:4px;color:var(--amber);font-size:11px;font-weight:800;white-space:nowrap}
+.go{background:var(--blue-bg);border-color:#c8ddef}
+.stop{background:var(--amber-bg);border-color:#efd7bf}
+.stop .outcome{color:var(--amber)}
+.course{background:var(--teal-bg);border-color:#c1e1d6}
+.course .outcome{color:var(--teal)}
+.urgent{background:var(--red-bg);border-color:#eccdd1}
+.urgent .outcome{color:var(--red)}
+.note{margin-top:3px;color:var(--muted);font-size:12px}
+.option details{margin-top:5px;color:var(--muted);font-size:12px}
+summary{cursor:pointer;font-weight:650}
+details ul{padding:5px 0 0 1.2em}
+details li+li{margin-top:3px}
+.nested{margin-top:7px}
+.nested .option{padding:6px 8px}
+.rule p{font-size:13px}
+.score-questions{display:grid;gap:5px;margin-bottom:2px}
+.score-questions p{font-size:13px}
+.score-questions b{white-space:nowrap}
+.rule-order{font-size:13px;font-weight:760;color:var(--blue)}
+.results{display:grid;gap:7px}
+.catalog{margin:20px 0;padding:17px;border:1px solid var(--line);border-radius:14px;background:#fff}
+.catalog-heading{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.catalog-heading a{font-size:13px;white-space:nowrap}
+.catalog-intro{margin-top:5px;color:var(--muted);font-size:13px}
+.catalog-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:13px}
+.catalog-item{scroll-margin-top:14px;padding:11px 12px;border:1px solid #efd7bf;border-radius:9px;background:var(--amber-bg)}
+.catalog-item:target{outline:2px solid var(--amber);outline-offset:2px}
+.catalog-item p,.catalog-item li{font-size:13px}
+.catalog-item h3{margin-bottom:4px}
+.catalog-item ul{padding-left:1.15em}
+.catalog-item li+li{margin-top:4px}
+.footer{display:flex;justify-content:space-between;gap:12px;align-items:baseline;padding:12px 14px;background:#fff;border:1px solid var(--line);border-radius:11px;color:var(--muted);font-size:13px}
+.footer nav{display:flex;flex-wrap:wrap;gap:6px 14px}
+@media(max-width:1060px){.map,.catalog-grid{grid-template-columns:1fr 1fr}.phase:nth-child(2)::after{content:none}}
+@media(max-width:620px){main{width:calc(100% - 24px);margin-top:20px}.map,.catalog-grid{grid-template-columns:1fr;gap:12px}.phase:not(:last-child)::after{content:none}.footer{display:block}.footer nav{margin-top:7px}}
+@media print{body{background:#fff}main{width:100%;margin:0}.map{grid-template-columns:repeat(4,1fr);gap:12px}.phase,.catalog-item{break-inside:avoid}.phase:not(:last-child)::after{width:12px}.phase:nth-child(2)::after{content:"→"}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+</style>
+</head>
+<body>
+<main>
+  <div class="eyebrow">全民健身机 v1.2 · 开发对照</div>
+  <h1>腰背痛测评问卷分流脑图</h1>
+  <p class="lead">按「问题 → 选择 → 答案」查看分流。点击编号可查看 <a href="#result-catalog">9 种建议结果</a> 的页面文案。</p>
+  <div class="map" id="question-map">
+    <section class="phase" aria-labelledby="safety-title">
+      <header><span class="ordinal">01</span><div><small>初筛第 1 页</small><h2 id="safety-title">安全情况</h2></div></header>
+      <div class="content">
+        <div><p class="question"><span class="question-label">问题</span>你有以下情况吗？</p><p class="note">多组符合时，选页面上靠前的一组。</p></div>
+        <p class="branch-label">选择 → 答案</p>
+        <ul class="branches">
+          <li class="option stop">
+            <strong>近期有明显变化 · 有这类情况</strong>
+            <a class="outcome outcome-link" href="#r01">→ <span class="result-id">R01</span> 尽快就医</a>
+            <details><summary>查看包含的情况</summary><ul><li>疼痛突然变得很厉害，或很快加重</li><li>伴随发热、发冷或明显不舒服</li></ul></details>
+          </li>
+          <li class="option stop">
+            <strong>需要先咨询专业人员 · 有这类情况</strong>
+            <a class="outcome outcome-link" href="#r02">→ <span class="result-id">R02</span> 先咨询专业人员</a>
+            <details><summary>查看包含的情况</summary><ul><li>疼痛从腰背延伸到腿，或腿新出现麻木</li><li>近期受伤或做过手术，或者医生限制过运动</li><li>经常在夜里痛或休息时也痛，或体重无故下降</li><li>有肿瘤病史，或有骨质疏松且近期跌倒或新出现疼痛</li></ul></details>
+          </li>
+          <li class="option go"><strong>以上都没有</strong><span class="outcome">→ 02 不适部位</span></li>
+          <li class="option stop"><strong>不确定</strong><a class="outcome outcome-link" href="#r03">→ <span class="result-id">R03</span> 先咨询医疗专业人员</a></li>
+        </ul>
+        <aside class="notice urgent">
+          <h3>紧急就医提示</h3>
+          <p class="note">默认折叠的说明，无作答分支。</p>
+          <span class="outcome">符合提示 → 停止测评和跟练，立即就医</span>
+          <details><summary>查看提示内容</summary><ul><li>严重事故或跌落后开始背痛，或同时胸痛</li><li>两条腿新出现疼痛、麻木或无力</li><li>会阴或肛周新出现麻木</li><li>新出现排尿困难，或控制不住大小便</li></ul></details>
+        </aside>
+      </div>
+    </section>
+    <section class="phase" aria-labelledby="area-title">
+      <header><span class="ordinal">02</span><div><small>初筛第 2 页</small><h2 id="area-title">不适部位</h2></div></header>
+      <div class="content">
+        <div><p class="question"><span class="question-label">问题</span>哪里不舒服？</p><p class="note">选择最符合的一项。</p></div>
+        <p class="branch-label">选择 → 答案</p>
+        <ul class="branches">
+          <li class="option go"><strong>下腰背（腰带附近）· 反复或持续至少 3 个月</strong><span class="outcome">→ 03 状态记录</span></li>
+          <li class="option stop"><strong>下腰背（腰带附近）· 还不到 3 个月</strong><a class="outcome outcome-link" href="#r04">→ <span class="result-id">R04</span> 下腰背不适未满 3 个月</a></li>
+          <li class="option">
+            <strong>上背（两侧肩胛骨之间）</strong>
+            <p class="question"><span class="question-label">同页展开的问题</span>专业人员同意你怎么练？</p>
+            <p class="note">已评估且症状没有变化时，按获准姿势选择。</p>
+            <ul class="branches nested">
+              <li class="option go"><strong>可做坐姿</strong><span class="outcome">→ 03 状态记录 · 仅坐姿</span></li>
+              <li class="option go"><strong>可做站姿</strong><span class="outcome">→ 03 状态记录 · 仅站姿</span></li>
+              <li class="option go"><strong>两种都可以</strong><span class="outcome">→ 03 状态记录 · 坐姿和站姿</span></li>
+              <li class="option stop"><strong>未确认，或情况有变化</strong><a class="outcome outcome-link" href="#r05">→ <span class="result-id">R05</span> 先评估上背</a></li>
+            </ul>
+          </li>
+          <li class="option stop"><strong>其他部位、多处不适，或说不清</strong><a class="outcome outcome-link" href="#r06">→ <span class="result-id">R06</span> 先确认部位和时长</a></li>
+        </ul>
+      </div>
+    </section>
+    <section class="phase" aria-labelledby="rating-title">
+      <header><span class="ordinal">03</span><div><small>状态记录页</small><h2 id="rating-title">今天的感受</h2></div></header>
+      <div class="content">
+        <div class="score-questions">
+          <p class="question-label">问题</p>
+          <p><strong>现在腰背／上背有多不舒服？</strong><br>选 <b>0–10 分</b> · 0 为不痛，10 为能想象的最痛</p>
+          <p><strong>过去 7 天，做日常活动有多费力？</strong><br>选 <b>0–10 分</b> · 0 为不费力，10 为做不了</p>
+          <p><strong>现在能独立完成这些日常活动吗？</strong><br>选下方三个活动影响选项之一。</p>
+        </div>
+        <div class="rule"><strong>三项均须选择，0 分有效</strong><p class="note">每轮初始为空。缺任一项时，「确认本次记录」不可点。</p></div>
+        <p class="rule-order">选择 → 答案 · 先判分数</p>
+        <div class="rule stop"><strong>任一项为 8–10 分</strong><a class="outcome outcome-link" href="#r07">→ <span class="result-id">R07</span> 分数达到暂停阈值</a><p class="note">优先于活动影响选项。两项都达到时，结果提示两项原因。</p></div>
+        <p class="rule-order">两项都为 0–7 分，再判日常活动影响</p>
+        <ul class="branches">
+          <li class="option course"><strong>基本不影响，或只有一点影响</strong><span class="outcome">→ 04 对应 AI 跟练详情</span></li>
+          <li class="option stop"><strong>明显费力，但能独立完成</strong><a class="outcome outcome-link" href="#r08">→ <span class="result-id">R08</span> 先咨询康复专业人员</a></li>
+          <li class="option stop"><strong>需要别人帮助，或做不了</strong><a class="outcome outcome-link" href="#r09">→ <span class="result-id">R09</span> 先请专业人员评估</a></li>
+        </ul>
+      </div>
+    </section>
+    <section class="phase" aria-labelledby="course-title">
+      <header><span class="ordinal">04</span><div><small>通过问卷后</small><h2 id="course-title">AI 跟练详情</h2></div></header>
+      <div class="content">
+        <ul class="branches">
+          <li class="option course"><strong>下腰背 · 至少 3 个月</strong><span class="outcome">→ 默认「下腰背舒缓（站姿）」</span><p class="note">可切换有椅课「舒缓入门」。</p></li>
+          <li class="option course"><strong>上背 · 仅获准坐姿</strong><span class="outcome">→「上背舒缓」</span><p class="note">仅展示坐姿课。</p></li>
+          <li class="option course"><strong>上背 · 仅获准站姿</strong><span class="outcome">→「上背舒缓（站姿）」</span><p class="note">仅展示站姿课。</p></li>
+          <li class="option course"><strong>上背 · 两种均获准</strong><span class="outcome">→ 默认「上背舒缓（站姿）」</span><p class="note">可切换坐姿课「上背舒缓」。</p></li>
+        </ul>
+        <div class="results">
+          <div class="rule"><strong>开始跟练</strong><p>→ 跟练流程。完整结束可在结算页扫码，保存到小程序「我的测评」。</p></div>
+          <div class="rule"><strong>不跟练</strong><p>→ 当次测评结果，可返回功能介绍。</p></div>
+        </div>
+      </div>
+    </section>
+  </div>
+  <section class="catalog" id="result-catalog" aria-labelledby="catalog-title">
+    <div class="catalog-heading">
+      <h2 id="catalog-title">建议结果页 · 9 种</h2>
+      <a href="#question-map">返回脑图 ↑</a>
+    </div>
+    <p class="catalog-intro">9 种结果共用「本次测评结果」页面。建议标题统一为「请先咨询专业人员」，R08 使用「建议先咨询康复专业人员」。以下为各分支显示的正文。</p>
+    <div class="catalog-grid">
+      <article class="catalog-item" id="r01">
+        <h3><span class="result-id">R01</span> 近期有明显变化</h3>
+        <p>你反馈了近期明显的变化。请尽快就医，再决定是否开始锻炼。</p>
+      </article>
+      <article class="catalog-item" id="r02">
+        <h3><span class="result-id">R02</span> 符合咨询组情况</h3>
+        <p>请让专业人员了解你的情况，再选择适合的活动。</p>
+      </article>
+      <article class="catalog-item" id="r03">
+        <h3><span class="result-id">R03</span> 不确定安全情况</h3>
+        <p>请先咨询医疗专业人员。若出现胸痛、双腿新发麻木或无力、排尿排便异常等紧急症状，请立即就医。</p>
+      </article>
+      <article class="catalog-item" id="r04">
+        <h3><span class="result-id">R04</span> 下腰背不适未满 3 个月</h3>
+        <p>下腰背自助跟练适用于腰带附近持续或反复 3 个月及以上的不适。请先咨询专业人员。</p>
+      </article>
+      <article class="catalog-item" id="r05">
+        <h3><span class="result-id">R05</span> 上背姿势未获确认或情况有变化</h3>
+        <p>请先让医生或康复专业人员评估上背不适，并确认哪些动作适合现在的情况。</p>
+      </article>
+      <article class="catalog-item" id="r06">
+        <h3><span class="result-id">R06</span> 其他部位、多处不适或说不清</h3>
+        <p>请先向专业人员确认不适的部位、持续时间和适合的活动。</p>
+      </article>
+      <article class="catalog-item" id="r07">
+        <h3><span class="result-id">R07</span> 任一分数达到 8 分</h3>
+        <ul>
+          <li><strong>只达到不适分阈值</strong>　你反馈现在{部位}很不舒服。今天先暂停自助跟练。</li>
+          <li><strong>只达到活动困难分阈值</strong>　你反馈过去 7 天做日常活动很费力。今天先暂停自助跟练。</li>
+          <li><strong>两项都达到阈值</strong>　你反馈现在{部位}很不舒服，过去 7 天做日常活动很费力。今天先暂停自助跟练。</li>
+        </ul>
+        <p class="note">{部位}按作答替换为「腰背」或「上背」。</p>
+      </article>
+      <article class="catalog-item" id="r08">
+        <h3><span class="result-id">R08</span> 明显费力，但能独立完成</h3>
+        <ul>
+          <li><strong>下腰背</strong>　你反馈日常活动明显费力。请先咨询康复专业人员，了解适合自己的活动。</li>
+          <li><strong>上背</strong>　上背不适已明显影响日常活动。请先咨询专业人员，再决定适合的活动。</li>
+        </ul>
+      </article>
+      <article class="catalog-item" id="r09">
+        <h3><span class="result-id">R09</span> 需要别人帮助，或做不了</h3>
+        <p>日常活动需要协助时，请先让专业人员评估适合的活动。</p>
+      </article>
+    </div>
+  </section>
+  <footer class="footer">
+    <p>再次使用设备时，从「开始测评」开启新一轮。</p>
+    <nav aria-label="对照资料"><a href="assessment.html">运动测评交互原型</a><a href="assessment-requirements.html">腰背痛测评需求</a></nav>
+  </footer>
+</main>
+</body>
+</html>
