@@ -547,7 +547,6 @@ function finishLesson(complete){
   r.userName = userName;
   r.lessonSeconds = Math.floor(elapsed);
   r.lessonScore = complete ? 86 : null; // 示例成绩。正式设备读取 AI 课程结算得分。
-  r.lessonAverageScore = complete ? 84 : null; // 原型示例。报告列表读取 AI 跟练平均分。
   setPage("lessonResult");
 }
 function goBackToCourse(){

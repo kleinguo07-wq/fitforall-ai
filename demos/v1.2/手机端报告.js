@@ -46,16 +46,32 @@
 
   const regionName = (report) => report.scope === 'upper' ? '上背' : '下腰背';
   const score = (value, unit) => value == null ? '—' : `${value} ${unit}`;
+  const postureExamples = [
+    { value: 90, label: '体态良好', date: '2026.08.23 14:30:34', color: '#efa800' },
+    { value: 84, label: '需关注问题 2 个', date: '2026.07.17 15:10:30', color: '#f87005' },
+    { value: 79, label: '需关注问题 3 个', date: '2026.06.12 11:32:33', color: '#f87005' },
+  ];
+
+  function scaleAverage({ pain, difficulty }) {
+    if (!Number.isFinite(pain) || !Number.isFinite(difficulty)) return null;
+    return (pain + difficulty) / 2;
+  }
 
   const css = `
-    .mr-root {box-sizing:border-box;width:100%;min-width:0;min-height:100%;background:#f2f6f7;color:#162f37;font-size:14px;line-height:1.55;}
+    .mr-root {box-sizing:border-box;width:100%;min-width:0;min-height:100%;background:linear-gradient(165deg,#dbf0fc 0,#e3f8f2 130px,#f4f7fa 280px);color:#162f37;font-size:14px;line-height:1.55;}
     .mr-root * {box-sizing:border-box;}
     .mr-root h2,.mr-root h3,.mr-root p {margin:0;}
     .mr-root h3 {font-size:16px;line-height:1.35;}
     .mr-root p {color:#405964;}
     .mr-top {display:flex;align-items:center;gap:12px;padding:6px 16px;min-height:56px;background:#fff;border-bottom:1px solid #d7e3e6;color:#183d49;}
+    .mr-list-top {justify-content:center;border-bottom:0;background:transparent;}
     .mr-top h2 {font-size:16px;}
     .mr-sheet {display:grid;gap:12px;padding:16px;}
+    .mr-tabs {display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:14px;background:#e6f0f4;}
+    .mr-tab {min-height:44px;padding:6px 4px;border:0;border-radius:10px;background:transparent;color:#435b6a;font:inherit;font-weight:700;cursor:pointer;}
+    .mr-tab[aria-selected="true"] {background:#fff;color:#153d53;box-shadow:0 1px 5px #14344c14;}
+    .mr-list {display:grid;gap:12px;}
+    .mr-list[hidden] {display:none;}
     .mr-card,.mr-user,.mr-entry {min-width:0;padding:14px;background:#fff;border:1px solid #d7e3e6;border-radius:14px;}
     .mr-card {display:grid;gap:9px;}
     .mr-user {display:flex;align-items:center;gap:12px;background:#dff2ee;color:#164f48;font-size:18px;}
@@ -71,6 +87,11 @@
     .mr-entry small {font-weight:400;}
     .mr-entry-meta {text-align:end;}
     .mr-entry-meta strong {display:block;color:#14685a;font-size:20px;line-height:1.2;white-space:nowrap;}
+    .mr-posture-entry {grid-template-columns:auto minmax(0,1fr) auto;min-height:78px;border-color:transparent;border-radius:18px;box-shadow:0 4px 10px #153d5308;}
+    .mr-posture-entry small {color:#61717d;}
+    .mr-posture-entry .mr-chevron {color:#72848f;font-size:20px;}
+    .mr-ring {display:grid;place-items:center;position:relative;isolation:isolate;width:50px;height:50px;border-radius:50%;color:#263246;font-size:18px;font-weight:800;background:conic-gradient(var(--ring-color) var(--ring-value),#edf1f8 0);}
+    .mr-ring::before {content:"";position:absolute;inset:4px;z-index:-1;border-radius:inherit;background:#fff;}
     .mr-back {padding:0 4px;border:0;background:transparent;color:#214c53;white-space:nowrap;}
     .mr-root button:hover {filter:brightness(.96);}
     .mr-root button:focus-visible {outline:3px solid #1f7466;outline-offset:2px;}
@@ -88,6 +109,7 @@
       const heading = el('h2', '', title);
       heading.tabIndex = -1;
       header.replaceChildren();
+      header.classList.toggle('mr-list-top', !onBack);
       if (onBack) header.append(button('‹ 返回', onBack, 'mr-back'));
       header.append(heading);
       body.replaceChildren(...content);
@@ -102,40 +124,91 @@
       const description = el('span', '');
       description.append(el('strong', '', title));
       if (subtitle) description.append(el('small', '', subtitle));
-      const chevron = el('span', '', '›');
+      const chevron = el('span', 'mr-chevron', '›');
       chevron.setAttribute('aria-hidden', 'true');
       action.append(description, summary ?? chevron);
       return action;
     }
 
-    function showCenter() {
-      show('我的测评', [
-        entry(postureTitle, showPosture),
-        entry(backTitle, showBackReports),
-      ]);
+    function showCenter(active = 'posture') {
+      const tabList = el('div', 'mr-tabs');
+      tabList.setAttribute('role', 'tablist');
+      tabList.setAttribute('aria-label', '报告类型');
+      const tabs = [
+        { id: 'posture', title: '体态检测', cards: postureReports() },
+        { id: 'back', title: '腰背痛测评与康复', cards: backReports() },
+      ].map(({ id, title, cards }) => {
+        const tab = button(title, () => selectTab(id), 'mr-tab');
+        const panel = el('div', 'mr-list');
+        tab.id = `mr-${id}-tab`;
+        panel.id = `mr-${id}-panel`;
+        tab.setAttribute('role', 'tab');
+        tab.setAttribute('aria-controls', panel.id);
+        panel.setAttribute('role', 'tabpanel');
+        panel.setAttribute('aria-labelledby', tab.id);
+        panel.append(...cards);
+        tabList.append(tab);
+        return { id, tab, panel };
+      });
+
+      function selectTab(selected) {
+        active = selected;
+        for (const { id, tab, panel } of tabs) {
+          const current = id === selected;
+          tab.setAttribute('aria-selected', String(current));
+          tab.tabIndex = current ? 0 : -1;
+          panel.hidden = !current;
+        }
+      }
+
+      tabList.addEventListener('keydown', (event) => {
+        if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+        event.preventDefault();
+        const next = event.key === 'Home' ? tabs[0] : event.key === 'End' ? tabs.at(-1) : tabs.find(({ id }) => id !== active);
+        selectTab(next.id);
+        next.tab.focus();
+      });
+      selectTab(active);
+      show('我的测评', [tabList, ...tabs.map(({ panel }) => panel)]);
     }
 
-    function showPosture() {
-      const content = hasPostureExample
-        ? [
-            userCard('体验用户'),
-            block('站立体态检测 · 示例报告', measure('体态健康评分', '82 分')),
-          ]
-        : [el('p', 'mr-card', '暂无体态检测报告')];
-      show(postureTitle, content, showCenter);
+    function postureReports() {
+      if (!hasPostureExample) return [el('p', 'mr-card', '暂无体态检测报告')];
+      return postureExamples.map((report) => {
+        const card = entry(report.label, () => showPostureReport(report), report.date);
+        card.classList.add('mr-posture-entry');
+        const ring = el('span', 'mr-ring', report.value);
+        ring.style.setProperty('--ring-value', `${report.value}%`);
+        ring.style.setProperty('--ring-color', report.color);
+        ring.setAttribute('aria-hidden', 'true');
+        card.setAttribute('aria-label', `${report.label}，体态健康评分 ${report.value} 分，${report.date}`);
+        card.prepend(ring);
+        return card;
+      });
     }
 
-    function showBackReports() {
+    function showPostureReport(report) {
+      show(postureTitle, [
+        userCard('体验用户', null, report.date),
+        block(report.label, measure('体态健康评分', score(report.value, '分'))),
+      ], () => showCenter());
+    }
+
+    function backReports() {
       const content = savedReports.map((report) => {
         const summary = el('span', 'mr-entry-meta');
-        summary.append(el('strong', '', score(report.lessonAverageScore, '分')), el('small', '', '跟练平均分'));
+        summary.append(el('strong', '', score(scaleAverage(report), '/ 10')), el('small', '', '量表平均分'));
         return entry(`${regionName(report)}痛记录`, () => showReport(report), report.dateLabel, summary);
       });
       if (!content.length) content.push(el('p', 'mr-card', '暂无腰背痛测评与康复报告'));
       if (pendingReport && !savedReports.some((report) => report.id === pendingReport.id)) {
         content.unshift(button('领取本次报告', showClaim));
       }
-      show(backTitle, content, showCenter);
+      return content;
+    }
+
+    function showBackReports() {
+      showCenter('back');
     }
 
     function showReport(report) {
