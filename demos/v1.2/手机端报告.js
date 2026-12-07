@@ -97,7 +97,7 @@
     .mr-root button:focus-visible {outline:3px solid #1f7466;outline-offset:2px;}
   `;
 
-  window.createMobileReportCenter = function ({ savedReports, pendingReport, hasPostureExample, opening, onSave }) {
+  window.createMobileReportCenter = function ({ savedReports, pendingReport, hasPostureExample, opening, initialTab, onSave }) {
     const root = el('div', 'mr-root');
     const header = el('header', 'mr-top');
     const body = el('div', 'mr-sheet');
@@ -241,7 +241,7 @@
       if (saved) showReport(saved);
       else showClaim();
     } else {
-      showCenter();
+      showCenter(initialTab);
     }
     return root;
   };
