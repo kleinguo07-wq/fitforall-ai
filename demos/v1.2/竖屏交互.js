@@ -69,15 +69,15 @@ const upperStandingCourse = [
 ];
 const courses = {
   lowerLong: {
-    chair: {title:"舒缓入门", posture:"坐站结合", cover:"tilt", segments:comfortCourse,
+    chair: {title:"坐姿腰背力量训练", posture:"坐站结合", cover:"tilt", segments:comfortCourse,
       description:"从轻柔坐姿活动开始，再练习起身和扶稳提踵。"},
-    standing: {title:"下腰背舒缓（站姿）", posture:"全程站姿", cover:"standingTilt", segments:lowerStandingCourse,
+    standing: {title:"腰背舒缓力量训练", posture:"全程站姿", cover:"standingTilt", segments:lowerStandingCourse,
       description:"双脚留在原地，跟随示范小幅活动骨盆和下腰背。"}
   },
   upper: {
-    chair: {title:"上背舒缓", posture:"全程坐姿", cover:"shoulderBlade", segments:upperBackCourse,
+    chair: {title:"坐姿上背力量训练", posture:"全程坐姿", cover:"shoulderBlade", segments:upperBackCourse,
       description:"坐着活动肩部和上背，按舒服的幅度练。"},
-    standing: {title:"上背舒缓（站姿）", posture:"全程站姿", cover:"standingShoulderBlade", segments:upperStandingCourse,
+    standing: {title:"上背舒缓力量训练", posture:"全程站姿", cover:"standingShoulderBlade", segments:upperStandingCourse,
       description:"站稳后轻柔活动肩部和上背，双脚保持在原地。"}
   }
 };
