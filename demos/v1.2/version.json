@@ -7,6 +7,7 @@
   "entries": [
     {"title": "需求文档", "path": "index.html", "description": "查看本期范围、业务规则和验收。"},
     {"title": "运动测评原型", "path": "assessment.html", "description": "体验腰背痛测评、跟练和手机报告。"},
+    {"title": "问卷分流脑图", "path": "assessment-questionnaire.html", "description": "查看腰背痛测评问卷的选项和建议结果。", "navigation_only": true},
     {"title": "接沙包试玩", "path": "sandbag.html", "description": "体验雪豹抛投、接包、连击提档和结算。"},
     {"title": "选择反应时试玩", "path": "reaction.html", "description": "服务于国民体测，体验固定靶位和左右手反应计时。"}
   ]
