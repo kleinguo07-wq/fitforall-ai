@@ -80,13 +80,16 @@ def main() -> None:
         Entry("需求文档", fitness_v11 + "?view=docs", "查看本期需求、业务规则与验收。"),
         Entry("埋点需求", fitness_v11 + "?view=tracking", "查阅采集事件与口径。"),
     ]
-    fitness_entries = fitness_v11_entries
+    fitness_entries = fitness_version_nav = fitness_v11_entries
     if "entries" in vertical_meta:
         fitness_dir = Path(fitness).parent
-        fitness_entries = [
-            Entry(item["title"], (fitness_dir / item["path"]).as_posix(), item["description"])
-            for item in vertical_meta["entries"]
-        ]
+        fitness_entries = []
+        fitness_version_nav = []
+        for item in vertical_meta["entries"]:
+            entry = Entry(item["title"], (fitness_dir / item["path"]).as_posix(), item["description"])
+            fitness_version_nav.append(entry)
+            if not item.get("navigation_only"):
+                fitness_entries.append(entry)
     previous_fitness = Entry("v1.1 版本", fitness_v11 + "?view=docs#release-intro",
                              "查看视频屏保、一键跟练、趣运动同步与适老内容扩充。")
     current_fitness = Entry(f"{versions['fitness']} 版本", fitness)
@@ -133,7 +136,7 @@ def main() -> None:
             if path == fitness_v11 and fitness != fitness_v11:
                 navigation = [*fitness_v11_entries, *fitness_tools, current_fitness]
             elif Path(path).parent == Path(fitness).parent:
-                navigation = [*fitness_entries, *fitness_tools]
+                navigation = [*fitness_version_nav, *fitness_tools]
             else:
                 navigation = fitness_project_nav
         target.write_text(add_shell(source, path, projects, project, navigation, surface, assets, guide, fullscreen), encoding="utf-8")
