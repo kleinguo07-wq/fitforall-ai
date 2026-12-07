@@ -10,6 +10,17 @@ const SELF_GUIDED_STOP_SCORE = 8;
 const LESSON_DURATION = 240;
 const DEMO_MEMBER_ID = "demo-member";
 const DEMO_OTHER_MEMBER_ID = "demo-other-member";
+const DEMO_REPORT_MEMBER_ID = "demo-report-member";
+const demoUserNames = {
+  [DEMO_MEMBER_ID]:"体验用户",
+  [DEMO_OTHER_MEMBER_ID]:"体验用户 B",
+  [DEMO_REPORT_MEMBER_ID]:"报告示例用户"
+};
+// 示例记录使用固定编号，和演示过程中产生的报告分开。
+const backReportExamples = [
+  {id:-2, scope:"lowerLong", courseMode:"standing", dateLabel:"12月4日 10:20", pain:4, difficulty:5, lessonScore:82},
+  {id:-1, scope:"upper", courseMode:"chair", dateLabel:"12月6日 15:00", pain:3, difficulty:4, lessonScore:86}
+];
 const urgentItems = [
   "严重事故或跌落后开始背痛，或同时胸痛",
   "两条腿新出现疼痛、麻木或无力",
@@ -528,7 +539,7 @@ const pages = {
 };
 
 function startLesson(){
-  const userName = memberId===DEMO_MEMBER_ID ? "体验用户" : memberId ? "体验用户 B" : "游客";
+  const userName = demoUserNames[memberId] ?? "游客";
   session.sessionLesson = {elapsed:0,segment:0,userName};
   session.report.courseTitle = courseFor(session.report).title;
   setPage("lesson");
@@ -554,7 +565,7 @@ function goBackToCourse(){
   session.page = "course";
   paint();
 }
-function allowPhone(opening="center"){
+function allowPhone(opening="center", initialTab="posture"){
   const account = memberId ?? DEMO_MEMBER_ID;
   const current = session.report;
   const pendingReport = canSaveReport(current) && (current.ownerId ?? DEMO_MEMBER_ID)===account ? current : null;
@@ -565,10 +576,27 @@ function allowPhone(opening="center"){
     pendingReport,
     hasPostureExample:account===DEMO_MEMBER_ID,
     opening,
+    initialTab,
     onSave:claimMobileReport
   }));
   paint();
   phone.scrollTop = 0;
+}
+
+function openReportSample(){
+  memberId = DEMO_REPORT_MEMBER_ID;
+  for (const example of backReportExamples) {
+    claimMobileReport({
+      ...example,
+      ownerId:memberId,
+      userName:demoUserNames[memberId],
+      courseTitle:courseFor(example).title,
+      training:"complete",
+      lessonSeconds:LESSON_DURATION
+    });
+  }
+  startOver();
+  allowPhone("center","back");
 }
 
 function scenario(name){
@@ -614,7 +642,8 @@ function paint(focus=true){
   phoneButton.setAttribute("aria-pressed",active);
   document.querySelector("#pace-tool").hidden = active || page!=="lesson";
   document.querySelector("#posture-reference").hidden = active || !(page==="hub" || page==="posture");
-  document.querySelector("#device-account").textContent = memberId ? "设备已登录" : "设备未登录";
+  const accountLabel = memberId===DEMO_REPORT_MEMBER_ID ? `设备已登录 · ${demoUserNames[memberId]}` : memberId ? "设备已登录" : "设备未登录";
+  document.querySelector("#device-account").textContent = accountLabel;
   document.querySelector("#logout-sample").hidden = !memberId;
   document.querySelectorAll("[data-phase]").forEach(item=>item.classList.toggle("active",item.dataset.phase===phaseFor(page)));
   document.querySelectorAll("[data-scenario]").forEach(item=>item.setAttribute("aria-pressed",item.dataset.scenario===session.scenario));
@@ -723,6 +752,7 @@ document.querySelector("#member-sample").addEventListener("click",()=>{
   memberId = DEMO_MEMBER_ID;
   startOver();
 });
+document.querySelector("#report-member-sample").addEventListener("click",openReportSample);
 document.querySelector("#empty-account-sample").addEventListener("click",()=>{
   memberId = DEMO_OTHER_MEMBER_ID;
   startOver();
