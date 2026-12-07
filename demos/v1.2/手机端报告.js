@@ -57,6 +57,14 @@
     return (pain + difficulty) / 2;
   }
 
+  function scaleLevel(average) {
+    if (average == null) return '未分级';
+    if (average === 0) return '正常';
+    if (average < 4) return '轻度';
+    if (average < 7) return '中度';
+    return '重度';
+  }
+
   const css = `
     .mr-root {box-sizing:border-box;width:100%;min-width:0;min-height:100%;background:linear-gradient(165deg,#dbf0fc 0,#e3f8f2 130px,#f4f7fa 280px);color:#162f37;font-size:14px;line-height:1.55;}
     .mr-root * {box-sizing:border-box;}
@@ -196,8 +204,9 @@
 
     function backReports() {
       const content = savedReports.map((report) => {
+        const average = scaleAverage(report);
         const summary = el('span', 'mr-entry-meta');
-        summary.append(el('strong', '', score(scaleAverage(report), '/ 10')), el('small', '', '量表平均分'));
+        summary.append(el('strong', '', score(average, '/ 10')), el('small', '', scaleLevel(average)));
         return entry(`${regionName(report)}痛记录`, () => showReport(report), report.dateLabel, summary);
       });
       if (!content.length) content.push(el('p', 'mr-card', '暂无腰背痛测评与康复报告'));
