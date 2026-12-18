@@ -52,7 +52,18 @@ def render_hub(projects: list[dict[str, str]]) -> str:
     return render_page("项目总览", f"""<header class="site-heading">
 <p class="site-kicker">产品评审</p><h1>项目总览</h1>
 <p>选择产品，查看当前版本的原型、需求与调研资料。</p></header>
-<section class="site-grid" aria-label="产品项目">{''.join(cards)}</section>""")
+<section class="site-grid" aria-label="产品项目">{''.join(cards)}</section>
+<section class="site-studies" id="research" aria-labelledby="research-title">
+<h2 id="research-title">产线调研报告</h2>
+<article class="site-study">
+<img src="./projects/research/instructors/park.webp" alt="" width="220" height="164">
+<div><p class="site-kicker">社区体育 · 徐汇试点提案</p>
+<h3><a href="./projects/research/instructors/">社会体育指导员合作方案</a></h3>
+<p>从一支八段锦队开始，看看指导员带完一节课，居民能否自己再练。</p></div>
+<nav aria-label="社会体育指导员合作方案">
+<a href="./projects/research/instructors/">阅读方案 <span aria-hidden="true">→</span></a>
+<a href="./projects/research/instructors/slides.html"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="2" y="3" width="16" height="12" rx="1"/><path d="M10 15v3m-4 0h8M8 6l5 3-5 3z"/></svg>网页 PPT</a>
+</nav></article></section>""")
 
 
 def render_project(

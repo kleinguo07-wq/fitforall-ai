@@ -28,6 +28,8 @@ GitHub Pages 统一入口：<https://kleinguo07-wq.github.io/fitforall-ai/>。�
 | 公园横屏 | [项目页](https://kleinguo07-wq.github.io/fitforall-ai/projects/landscape/) | [v1.0交互原型](https://kleinguo07-wq.github.io/fitforall-ai/projects/landscape/v1.0/#home) |
 | 智慧步道打卡杆 | [项目页](https://kleinguo07-wq.github.io/fitforall-ai/projects/trail-checkin/) | 筹备中，暂无原型 |
 
+**[产线调研报告](https://kleinguo07-wq.github.io/fitforall-ai/#research)**　[社会体育指导员合作方案](projects/research/instructors/index.html) · [网页 PPT](https://kleinguo07-wq.github.io/fitforall-ai/projects/research/instructors/slides.html)。徐汇四周试点提案，合作与资源待确认。
+
 已有竖屏地址 `demos/v1.1/`、`demos/backlog/` 保持不变。横屏使用 `projects/landscape/v1.0/`，不放入竖屏版本列表。本仓库的竖屏产品基线不自动适用于横屏或打卡杆。
 
 后续维护：
