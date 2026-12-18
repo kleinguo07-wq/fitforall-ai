@@ -144,6 +144,7 @@ def main() -> None:
     write("index.html", "", render_hub(projects))
     # The slide deck uses its own controls and gets the same access prompt below.
     write("projects/research/instructors/index.html", "")
+    write("projects/co-creation/sus/index.html", "")
     background = json.loads((ROOT / "projects/landscape/background.json").read_text(encoding="utf-8"))
     for project in projects:
         key = project["id"]

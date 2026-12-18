@@ -46,24 +46,41 @@ def render_page(title: str, content: str) -> str:
 def render_hub(projects: list[dict[str, str]]) -> str:
     cards = []
     for item in projects:
-        cards.append(f"""<a class="site-card project-card" href="./projects/{escape(item['id'])}/">
-<div class="site-card-meta"><span>{escape(item['form'])}</span><span class="site-tag">{escape(item['current'] or item['status'])}</span></div>
-<h2>{escape(item['title'])}</h2><p>{escape(item['description'])}</p><span class="site-card-action">进入项目 <span aria-hidden="true">→</span></span></a>""")
-    return render_page("项目总览", f"""<header class="site-heading">
-<p class="site-kicker">产品评审</p><h1>项目总览</h1>
-<p>选择产品，查看当前版本的原型、需求与调研资料。</p></header>
-<section class="site-grid" aria-label="产品项目">{''.join(cards)}</section>
+        key = escape(item["id"])
+        cards.append(f"""<a class="site-card project-card" href="./projects/{key}/">
+<img src="./site-assets/products/{key}.webp" alt="{escape(item['form'])}使用场景插画" width="960" height="540">
+<div class="project-copy">
+<div class="site-card-meta"><h2>{escape(item['title'])}</h2><span class="site-tag">{escape(item['current'] or item['status'])}</span></div>
+<p>{escape(item['description'])}</p>
+<span class="site-card-action">进入项目 <span aria-hidden="true">→</span></span></div></a>""")
+    return render_page("项目总览", f"""<header class="hub-heading">
+<h1>项目总览</h1>
+<nav aria-label="专题导航"><a href="#research">产线调研报告 ↓</a><a href="#co-creation">专业内容共建 ↓</a></nav></header>
+<section class="site-grid hub-products" aria-label="产品项目">{''.join(cards)}</section>
+<div class="hub-features">
 <section class="site-studies" id="research" aria-labelledby="research-title">
 <h2 id="research-title">产线调研报告</h2>
 <article class="site-study">
-<img src="./projects/research/instructors/park.webp" alt="" width="220" height="164">
+<a class="study-cover" href="./projects/research/instructors/" tabindex="-1"><img src="./projects/research/instructors/park.webp" alt="阅读社会体育指导员合作方案" width="220" height="220"></a>
 <div><p class="site-kicker">社区体育 · 徐汇试点提案</p>
 <h3><a href="./projects/research/instructors/">社会体育指导员合作方案</a></h3>
-<p>从一支八段锦队开始，看看指导员带完一节课，居民能否自己再练。</p></div>
+<p>从一支八段锦队开始，看看指导员带完一节课，居民能否自己再练。</p>
 <nav aria-label="社会体育指导员合作方案">
 <a href="./projects/research/instructors/">阅读方案 <span aria-hidden="true">→</span></a>
 <a href="./projects/research/instructors/slides.html"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="2" y="3" width="16" height="12" rx="1"/><path d="M10 15v3m-4 0h8M8 6l5 3-5 3z"/></svg>网页 PPT</a>
-</nav></article></section>""")
+</nav></div></article></section>
+<section class="site-studies" id="co-creation" aria-labelledby="co-creation-title">
+<h2 id="co-creation-title">专业内容共建</h2>
+<article class="site-study">
+<a class="study-cover" href="./projects/co-creation/sus/" tabindex="-1"><img src="./projects/co-creation/sus/content.webp" alt="阅读上海体育大学运动健康学院合作方案" width="240" height="180"></a>
+<div><p class="site-kicker">上海体育大学运动健康学院 · 交流稿</p>
+<h3><a href="./projects/co-creation/sus/">运动健康内容合作方案</a></h3>
+<p>从白领工间运动、长者日常功能和集体跟练中，选择首个共建方向。</p>
+<nav aria-label="上海体育大学运动健康学院合作方案">
+<a href="./projects/co-creation/sus/">阅读方案 <span aria-hidden="true">→</span></a>
+<a href="./projects/co-creation/sus/#priorities">首期候选方向</a>
+</nav></div></article></section>
+</div>""")
 
 
 def render_project(

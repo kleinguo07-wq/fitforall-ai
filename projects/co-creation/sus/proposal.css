@@ -1,0 +1,64 @@
+.proposal .front p { text-wrap: balance; }
+.proposal .front img { min-width: 0; }
+.proposal .paper section:first-child { margin-top: 0; padding-top: 0; border: 0; }
+.proposal .screens {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: 591fr 1867fr 666fr;
+  margin: 28px 0;
+}
+.screens a { min-width: 0; text-align: center; font-size: 14px; text-decoration: none; }
+.screens a:hover { text-decoration: underline; }
+.screens img { margin-bottom: 6px; }
+.proposal .matrix th:nth-child(2):last-child,
+.proposal .matrix td:nth-child(2):last-child { width: auto; }
+.proposal .matrix tr:nth-child(even) { background: #f5f8fc; }
+.proposal .summary { padding-left: 48px; }
+.proposal .summary li:last-child { margin-bottom: 0; }
+
+@media screen and (max-width: 900px) {
+  .proposal .front .type { letter-spacing: 0; font-size: 13px; }
+}
+@media screen and (max-width: 670px) {
+  .proposal .front img { height: auto; }
+  .proposal .front > div { padding: 24px 20px; }
+  .proposal .screens { gap: 6px; }
+  .screens a { font-size: 12px; }
+  .proposal .matrix td { padding-block: 9px; }
+  .proposal .matrix td[data-field]::before {
+    display: block;
+    content: attr(data-field);
+    color: var(--blue);
+    font-weight: 600;
+    font-size: 13px;
+  }
+  .proposal .matrix td:last-child { padding-bottom: 17px; }
+  .proposal .matrix tr:nth-child(even) { background: transparent; }
+  .proposal .summary { padding-left: 36px; }
+  .proposal .crumb { gap: 6px; font-size: 12px; }
+}
+@media print {
+  .proposal .front { display: block; color: var(--ink); background: none; }
+  .proposal .front > div { padding: 0; }
+  .proposal .front h1 { margin: 4px 0; font-size: 24pt; }
+  .proposal .front h1 br, .proposal .front img { display: none; }
+  .proposal .front .type { color: var(--blue); }
+  .proposal .screens { width: 70%; margin: 8pt auto; }
+  .proposal .paper { padding: 8pt 0 0; }
+  .proposal .paper .note { margin: 0; font-size: 9pt; }
+  .proposal .summary { margin-block: 8pt; padding: 7pt 10pt 7pt 24pt; }
+  .proposal .summary li { margin: 0; }
+  .proposal .paper article { line-height: 1.5; }
+  .proposal .paper p { margin-bottom: 7pt; }
+  .proposal .standfirst { font-size: 12pt; }
+  .proposal h2 { margin-bottom: 8pt; font-size: 17pt; }
+  .proposal h3 { margin-top: 12pt; font-size: 13pt; }
+  .proposal blockquote { margin: 8pt 0; padding: 7pt 12pt; }
+  .proposal .paper .matrix { margin: 8pt 0; }
+  .proposal .paper section[id]:not(#background, #decisions) { break-before: page; padding-top: 0; border: none; }
+  .proposal .paper section { margin-top: 12pt; padding-top: 12pt; }
+  .proposal .matrix { overflow: visible; }
+  .proposal .matrix table { font-size: 10pt; }
+  .proposal .matrix :is(td,th) { padding: 5pt; }
+  .proposal .screens, .proposal .summary { break-inside: avoid; }
+}
