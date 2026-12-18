@@ -219,41 +219,64 @@
   .site-document-toc nav { display: flex; gap: 0 14px; flex-wrap: wrap; }
 }
 
-.site-studies { margin-top: 36px; scroll-margin-top: 24px; }
+/* Project overview */
+.hub-heading, .hub-heading nav { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px; }
+.hub-heading { justify-content: space-between; margin: -9px 0 22px; }
+.hub-heading h1 { margin: 0; font-size: clamp(29px, 3vw, 38px); }
+.hub-heading a { color: var(--site-accent); text-decoration: none; font-size: 14px; font-weight: 600; }
+.hub-heading a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.hub-products, .hub-features { gap: 20px; }
+.project-card { padding: 0; overflow: hidden; }
+.project-card > img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
+.project-copy { flex: 1; display: flex; flex-direction: column; padding: 18px 20px; }
+.project-copy h2 { margin: 0; font-size: 21px; color: var(--site-ink); }
+.project-copy .site-tag { flex-shrink: 0; }
+.project-copy p { text-wrap: balance; }
+.project-card:hover, .site-study:focus-within { box-shadow: 0 8px 24px #17366210; }
+.hub-features { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 32px; }
+.site-studies { display: flex; flex-direction: column; scroll-margin-top: 24px; }
+.site-studies:target h2 { color: var(--site-accent); }
 .site-studies h2 { margin: 0 0 14px; font-size: 24px; }
 .site-study {
+  flex: 1;
   background: white;
   border: 1px solid var(--site-line);
   border-radius: var(--site-radius);
   overflow: hidden;
   display: grid;
-  grid-template-columns: 220px 1fr auto;
-  align-items: center;
-  gap: 24px;
+  grid-template-columns: 35% minmax(0, 1fr);
 }
-.site-study img { width: 100%; height: 100%; min-height: 164px; object-fit: cover; }
-.site-study div { padding-block: 20px; }
-.site-study h3 { font-size: 21px; margin: 6px 0; }
+.study-cover { position: relative; }
+.study-cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.site-study div { padding: 20px; display: flex; flex-direction: column; }
+.site-study h3 { font-size: 20px; margin: 2px 0 6px; }
 .site-study a { color: inherit; text-decoration: none; }
 .site-study h3 a:hover { color: var(--site-accent); }
-.site-study div > p:last-child { font-size: 14px; line-height: 1.65; color: var(--site-muted); margin: 0; }
-.site-study nav { padding-right: 24px; display: flex; flex-wrap: wrap; gap: 10px; }
+.site-study div > p:last-of-type { font-size: 14px; line-height: 1.65; color: var(--site-muted); margin: 0; }
+.site-study nav { margin-top: auto; padding-top: 16px; display: flex; flex-wrap: wrap; gap: 10px; }
 .site-study nav a {
   display: inline-flex; gap: 8px; align-items: center; justify-content: center;
-  font-size: 14px; font-weight: 650; color: var(--site-accent); padding: 11px 16px;
+  font-size: 14px; font-weight: 650; color: var(--site-accent); padding: 10px 13px;
   border-radius: 8px; border: 1px solid var(--site-line);
 }
 .site-study nav a:first-child { background: var(--site-accent); color: white; border-color: transparent; }
 .site-study nav a:hover { background: #104898; color: white; }
-@media (max-width: 1000px) {
-  .site-study { grid-template-columns: 190px 1fr; gap: 0 20px; padding-right: 16px; }
-  .site-study img { grid-row: span 2; }
-  .site-study div { padding-block: 16px 12px; }
-  .site-study nav { padding: 0 0 16px; }
+@media (max-width: 1030px) {
+  .project-copy, .site-study div { padding: 16px; }
+  .project-copy h2 { font-size: 19px; }
+  .hub-products, .hub-features { gap: 14px; }
+  .hub-features { grid-template-columns: 1fr; gap: 24px; }
+  .site-study { grid-template-columns: minmax(185px, 27%) 1fr; }
 }
-@media (max-width: 590px) {
-  .site-study { display: block; padding: 0; }
-  .site-study img { display: block; height: clamp(170px,50vw,240px); object-position: center 42%; }
-  .site-study div, .site-study nav { padding-inline: 16px; }
+@media (min-width: 551px) and (max-width: 770px) {
+  .project-card { display: grid; grid-template-columns: 38% 1fr; }
+  .project-card > img { height: 100%; }
+  .site-study { grid-template-columns: 38% 1fr; }
+}
+@media (max-width: 550px) {
+  .hub-heading { flex-direction: column; align-items: flex-start; margin-bottom: 18px; }
+  .site-study { display: block; }
+  .study-cover { display: block; aspect-ratio: 3 / 2; }
+  .study-cover img { object-position: center 10%; }
   .site-study nav a { flex: auto; padding: 11px 8px; }
 }

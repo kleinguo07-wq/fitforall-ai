@@ -30,6 +30,8 @@ GitHub Pages 统一入口：<https://kleinguo07-wq.github.io/fitforall-ai/>。�
 
 **[产线调研报告](https://kleinguo07-wq.github.io/fitforall-ai/#research)**　[社会体育指导员合作方案](projects/research/instructors/index.html) · [网页 PPT](https://kleinguo07-wq.github.io/fitforall-ai/projects/research/instructors/slides.html)。徐汇四周试点提案，合作与资源待确认。
 
+**[专业内容共建](https://kleinguo07-wq.github.io/fitforall-ai/#co-creation)**　[上海体育大学运动健康学院合作方案](projects/co-creation/sus/index.html)。交流稿列出五个议题和三个首期候选方向，双方分工与试点安排待确认。
+
 已有竖屏地址 `demos/v1.1/`、`demos/backlog/` 保持不变。横屏使用 `projects/landscape/v1.0/`，不放入竖屏版本列表。本仓库的竖屏产品基线不自动适用于横屏或打卡杆。
 
 后续维护：
