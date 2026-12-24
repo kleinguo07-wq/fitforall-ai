@@ -280,3 +280,5 @@
   .study-cover img { object-position: center 10%; }
   .site-study nav a { flex: auto; padding: 11px 8px; }
 }
+
+.site-document tr:target > td { background: #fff3ce; }

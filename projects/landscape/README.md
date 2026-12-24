@@ -1,5 +1,13 @@
 # 公园横屏公开原型
 
+## 研发需求清单
+
+[公园横屏 v1.0 功能详细说明](v1.0/requirements.html) 是需求文档入口。直接维护 HTML 表格，每项保留独立锚点，功能列的测试编号指向 `test-cases.html` 的具体用例行。模块与开发端筛选项从表格生成。更新原型后，核对 `v1.0/requirement-images/` 对应的设备或后台截图，首页视觉定稿继续使用 `home-design.jpg`。
+
+`scripts/sync_landscape_documents.py` 将原简版 PRD 导出到 `requirements-brief.html` 供追溯，同时为测试用例行生成唯一锚点。同步后执行 `python3 -B scripts/build_pages.py`，检查清单、截图和用例跳转。
+
+## 屏端原型
+
 [项目背景与产品思考](https://kleinguo07-wq.github.io/fitforall-ai/projects/landscape/#background)位于横屏项目页，供项目组了解产品定位、四个方案亮点和三个持续思考。内容是设计希望兑现的价值与现场验证重点，不代表真实能力已交付。
 
 `v1.0/index.html` 是从当前本地评审原型生成的独立公开快照，不代表真实产品上线。样式、脚本和 SVG 均内嵌，无外部媒体依赖。AI跟练、体能训练仅展示选择与详情，站位、运动中、结果及领取沿用原产品，不另画原型；设备外保留文字说明。趣味运动保留独立流程，运动视频保留观看演示；本站服务与首页推荐轮换保留。相机、评分、身份、媒体、小程序码与环境数据仍为模拟。
