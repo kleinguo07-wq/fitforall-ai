@@ -101,8 +101,8 @@ def main() -> None:
     resources = {
         "fitness": fitness_entries,
         "landscape": [
-            Entry("需求文档", requirements, "查阅一期范围、业务规则与接入要求。", (
-                Entry("公园横屏产品需求", requirements),
+            Entry("需求文档", requirements, "按功能查阅交互细节、边界条件和对应截图。", (
+                Entry("公园横屏功能详细说明", requirements),
                 Entry("管理后台需求", admin_requirements),
                 Entry("埋点需求", tracking),
                 Entry("水果切切乐规则", fruit_rules),
@@ -199,7 +199,7 @@ def main() -> None:
     write(admin_path, "landscape", admin_html.replace(sidebar_section, trail_link + sidebar_section, 1), surface="admin",
           guide="从左侧选择内容管理功能。使用场景模拟验证空列表、加载或保存失败。")
     write(tracking, "landscape", surface="tracking")
-    for document in (requirements, test_cases, fruit_rules, admin_requirements):
+    for document in (requirements, f"{landscape}/requirements-brief.html", test_cases, fruit_rules, admin_requirements):
         write(document, "landscape")
     write(trail, "trail-checkin", surface="trail",
           guide="从项目导航切换杆屏、排行榜大屏、小程序、管理后台与设备运维。可在杆屏发起体验注册，在小程序确认绑定，再用场景模拟生成同一账号的运动。后台发布公告、配置榜屏及远控后，切换对应预览查看变化。", fullscreen=True)

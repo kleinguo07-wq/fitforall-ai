@@ -15,14 +15,17 @@ from project_pages import render_page
 ROOT = Path(__file__).resolve().parents[1]
 DESTINATION = ROOT / "projects" / "landscape" / "v1.0"
 FRUIT = "玩法方案/水果切切乐-单人/"
+PRD = "PRD-公园横屏MVP.md"
+CASE_ID = re.compile(r"(?:HP|UI|CT|TR|VD|FR|RP|SV|ID|AD|EV)-[0-9]{2}(?=\s|$)")
 DOCUMENTS = {
-    "PRD-公园横屏MVP.md": "requirements.html",
+    PRD: "requirements-brief.html",
     "公园横屏-v1.0-测试用例.md": "test-cases.html",
     "管理后台需求-v1.0.md": "admin-requirements.html",
     FRUIT + "方案.md": "fruit-rules.html",
 }
 PUBLISHED_LINKS = {
     **DOCUMENTS,
+    PRD: "requirements.html",
     "公园横屏-交互原型-v1.0.html": "index.html",
     "管理后台-评审原型-v1.0.html": "admin.html",
     "埋点需求-v1.0.md": "tracking.html",
@@ -48,7 +51,8 @@ def public_tokens(tokens):
             for inline in token.children:
                 if inline.type == "link_open":
                     path, separator, anchor = unquote(inline.attrGet("href")).partition("#")
-                    published = PUBLISHED_LINKS.get(path)
+                    # Section links still reference the original brief's heading IDs.
+                    published = DOCUMENTS[PRD] if path == PRD and anchor else PUBLISHED_LINKS.get(path)
                     if published:
                         inline.attrSet("href", published + separator + anchor)
                     elif path in WORKSPACE_REFERENCES:
@@ -72,7 +76,20 @@ def render_document(source: str) -> str:
     headings = []
     identifiers = set()
     title = ""
+    case_table = False
     for index, token in enumerate(tokens):
+        if token.type == "tr_open":
+            # Only the first column of a 用例 table defines IDs. Other tables cite them.
+            first_cell, label = tokens[index + 1:index + 3]
+            if first_cell.type == "th_open":
+                case_table = label.content == "用例"
+            elif case_table and (match := CASE_ID.match(label.content)):
+                identifier = match.group()
+                if identifier in identifiers:
+                    raise ValueError(f"Duplicate test case ID: {identifier}")
+                identifiers.add(identifier)
+                token.attrSet("id", identifier)
+            continue
         if token.type != "heading_open":
             continue
         label = tokens[index + 1].content

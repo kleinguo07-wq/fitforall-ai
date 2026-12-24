@@ -1,217 +1,993 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8">
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>公园横屏 · MVP简版需求 · FitForAll</title></head>
-<body><main class="site-main"><div class="site-document-layout">
-<article class="site-release site-document"><h1 id="公园横屏-mvp简版需求">公园横屏 · MVP简版需求</h1>
-<p>产品方案 v1.0｜文档 v1.0｜2026-11-26｜本地评审稿</p>
-<h2 id="v10版本与复用基线">v1.0版本与复用基线</h2>
-<p>2026-11-04用户确认：当前横屏产品方案及交互原型定为 <strong>v1.0</strong>；此前v0.6为历史评审版本。版本命名不代表真实产品已发布或验收。</p>
-<ul>
-<li><strong>用户账号体系</strong>：用户账号体系复用教学屏体验，并接入社会体育统一账号；横屏、竖屏和小程序使用同一用户标识，已有用户无需重复注册，运动记录归属本人。每次运动关联本次身份，结束自动上报，设备不保留可复用登录态。</li>
-<li><strong>横屏多人检测</strong>：横屏多人检测复用教学屏体验，包括多人进入检测区域、检测与就绪反馈、逐人运动反馈，以及参与者与本次运动数据的关联；本期不重新设计该过程，也不新增对应过程原型页。</li>
-<li><strong>接入与验收</strong>：复用为本期已确认的产品要求，不代表横屏接入已完成。教学屏参照版本、账号接口及异常分支需在联调前核对；实际支持人数、追踪稳定性、遮挡与进出区处理、光照和身高适配，按横屏设备及实际场地验证，不直接沿用教学屏人数或阈值。</li>
-</ul>
-<h2 id="1-概述">1. 概述</h2>
-<p>为公园跟练者、亲子及临时体验游客提供大屏运动内容。首期以已有内容整合为主，当前目录为17门AI跟练与一期12项体能候选，教学屏61项与9项补充记录分别管理，其余58项转后续，热身移至下一期并隐藏入口，运动视频保留；趣味一期仅单人切水果，其余17项进入后续研究池。AI 跟练与体能训练沿用既有识别和结算规则，横屏原型补充训练校准和运动中布局。本站服务以今日运动时长榜为主，完整榜支持切换运动时长榜和卡路里消耗榜；个人历史记录在小程序查询。</p>
-<h2 id="2-背景">2. 背景</h2>
-<p>10月20日方案会议提出，现有方案对成熟运动内容保留不足，首页偏重功能入口，寻找内容及从深层页面返回首页的路径较长。首期应优先整合已有体能、热身和运动视频，首页直接呈现重点内容，完整内容通过分类目录浏览，减少重复入口并简化导航。产品以室外公园为主要场景，同时适配具备专属活动空间、可组织运动的室内场地，室内外共用功能。</p>
-<p><strong>产品定位、亮点与持续思考</strong>：详见<a href="../#background">横屏项目背景</a>。项目组可据此理解大屏共同参与、不同人群入口、直接操作和个人积累的设计价值，以及完整体验、反馈可信度与持续运营的验证重点。</p>
-<p><strong>11月3日会议调整（11月4日用户确认）</strong>：公共空间多人互动为产品定位，内容模块复用，不额外搭配器械，正式命名待研讨。评审原型的导航按 11 月 26 日批注固定在右侧并常驻，首页视觉布局见下文定稿。公告默认名称“公告”，后台可自定义名称与显示开关；首页底部左侧左对齐，超长滚动，弱提示置于右侧。“今日运动榜”和“运动记录查询”为图标加文字入口，置于首页“今天，一起动起来”标题行右侧；取消原底部入口行，跟练与运动视频模块加高。跟练分类调整为健身气功、健身体操、广场舞、专项提升。热身下一期，本期隐藏入口（用户最新决定覆盖此前保留一期的讨论）；一期趣味运动只做单人切水果，其他研究候选后续迭代。年底为计划交付节点，资源与排期仍须评估。</p>
-<p><strong>本期聚焦（用户11月4日最新决定）</strong>：先完成产品0到1，复用成熟运动内容；热身下一期，当前隐藏入口；仅新增单人切水果。社会体育横屏、竖屏与小程序共用账号，已有用户不重复建档，跨场景记录归属本人。账号识别、新注册、同人记录与权限隔离须跨端联调验收；账号通用不等于设备保留登录态，也不改变本站排行榜口径。</p>
-<h2 id="3-本期目标与验收">3. 本期目标与验收</h2>
-<ul>
-<li><strong>内容准确可找</strong>：17门跟练与一期12项体能候选按来源核对，分类、分页和返回不漏项；不虚构课程时长、章节或舞曲。</li>
-<li><strong>新增交互可评审</strong>：原型覆盖首页、目录、详情、趣味运动、运动视频与本站服务；体能与 AI 跟练可查看复用的结算示例，趣味运动包含本局结果。</li>
-<li><strong>复用流程可接通</strong>：三类内容从详情开始后接入现有产品对应流程，素材、模式与内容参数正确传入，结束后正确返回。播放、识别、暂停、退出、结果与自动上报按现有产品及本次共用规则回归验收；不以原型删页代替实机验证。</li>
-<li><strong>记录与排行可核对</strong>：运动前逐人登录/注册关联，未完成身份不计分；结束按有效记录幂等自动上报，换人、新局及失败重试不串号、不重复累计。两榜独立排序与公开授权、卡路里缺失/有效0/口径不一致分别验收，切榜不生成运动记录，整组视频权限单独验收。</li>
-</ul>
-<p>目录完整不代表全部素材及评分已经可用。人数、性能阈值与试点指标按研发核验和现场结果确认。</p>
-<h2 id="4-用户与场景">4. 用户与场景</h2>
-<ul>
-<li><strong>跟练者与组织者</strong>：在公园或专属活动场地找到熟悉课程，多人看清同一份示范。观看、检测、有效记录人数分开。</li>
-<li><strong>单人、亲子及结伴游客</strong>：临时选择适合自己的课程、动作或单人切水果，能看懂并开始。青少年内容按正常类别编排，不把专项提升全部认定为青少年专用。</li>
-<li><strong>运营人员</strong>：维护内容、公告和设备，保证查询与榜单数据可用。公共屏不展示个人历史明细，运营统计留在后台支持范围。</li>
-</ul>
-<h2 id="5-用户价值">5. 用户价值</h2>
-<p><strong>跟练者与组织者</strong>：需要多人看清示范并获得自己的反馈；现有手机/iPad加支架的远处观看体验受限。通过首页具体推荐、大屏播放与区域内逐人记录，减少找内容的操作。替代方案是继续用手机、平板或领练；大屏观看及反馈的实际改善需现场验证。</p>
-<p><strong>临时体验游客</strong>：需要快速理解可以练什么、怎样开始；现有到场选择方式仍待调研。按内容与人数分类，详情统一说明和开始位置，帮助完成一次体验。替代方案是使用公园设施或自行活动，选择本产品的理由应通过理解成本、完成率及再次参与验证。</p>
-<p><strong>运营人员</strong>：需要内容可维护、问题可追踪；现有发布和巡检方式尚待核对。通过内容配置、榜单口径和设备状态支持，保持公共屏简洁、数据边界清楚。替代方案是现有公告与人工巡检，是否减少维护工作由试点验证。</p>
-<h2 id="6-产品方案">6. 产品方案</h2>
-<div class="table-scroll"><table>
-<thead>
-<tr>
-<th>模块</th>
-<th>当前范围</th>
-<th>交互与内容边界</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>首页与导航</td>
-<td>推荐具体课程、视频与运动项目；下方三个独立按钮每20秒轮换低门槛候选；趣味推荐仅切水果，交互时暂停。首页布局见下方视觉定稿。</td>
-<td>运营配置推荐；进行中切换须确认，返回保留分类与页码。</td>
-</tr>
-<tr>
-<td>AI跟练</td>
-<td>清单17门：健身气功5、健身体操4、专项提升8；社区常用内容前置，专项提升后移。</td>
-<td>整套与已有分节同时展示，单人/多人紧凑切换。五禽戏、易筋经使用原表D5/D6分节；其余不虚构章节，缺时长不显示数值。支持全屏单人校准、分屏跟练与 8 个站位的多人准备。</td>
-</tr>
-<tr>
-<td>体能训练</td>
-<td>教学屏61项名称为基础，原表9项补充记录单列；一期12项候选：全身2、上肢3、核心3、下肢4，其余58项后续。JSON仅名称，分类及中低强度/正面站姿适用性需核对原示范，不新增或改编凑数。</td>
-<td>详情可选单人或多人。单人全屏校准后分屏训练，多人进入当前项目的 8 个站位。逐项核对素材、判定、人数及记录，不能统一套用教育8人能力。</td>
-</tr>
-<tr>
-<td>运动视频</td>
-<td>按运动准备、动作讲解、体育知识分类，保留播放演示。</td>
-<td>正式片单待补齐；纯观看不评分、不计个人有效运动时长。</td>
-</tr>
-<tr>
-<td>趣味运动</td>
-<td>一期单人切水果；其他17项只保留研究，不进入首期目录。</td>
-<td>先完成切水果的稳定输入、反馈和计分；连切与果心加分仍待真实实现。</td>
-</tr>
-<tr>
-<td>本站服务</td>
-<td>主区域显示今日运动时长榜前8位，完整榜默认运动时长，可切换卡路里消耗，两榜各显示前10位；我的运动记录只保留小程序二维码；公告仅首页底部单条只读展示，无二级页。</td>
-<td>移除现场历史记录与公共统计大板块；个人记录与整组视频的原目标保留，自动上报与视频授权沿用既有业务规则。</td>
-</tr>
-</tbody>
-</table></div>
-<p><strong>首页视觉定稿</strong></p>
-<p>2026-11-26 确认。横屏 v1.0 首页采用浅蓝渐变，顶部展示公园与运动站名称、天气和日期时间，设备设置图标位于右上角。左侧常驻导航包含首页、AI 跟练、趣味运动、体能训练、运动视频，左下单列今日运动榜与运动记录查询的图标入口。</p>
-<p>主区并排展示「一起跟练」与「运动视频」，下方展示三张项目推荐卡，底栏展示品牌、公告和运动安全提示。<a href="home-design.jpg">首页设计定稿</a></p>
-<p>当前评审原型使用右侧导航，榜单与运动记录入口在首页标题行，设备设置入口在本站服务。首页视觉开发按定稿图核对这三处入口位置，交互流程可参照评审原型。</p>
-<p><strong>排行口径</strong>：完整页标题为「今日排行榜」，提供本站上海时区当日的「运动时长榜」「卡路里消耗榜」；每次从其他页进入默认运动时长。时长按已核实有效秒数降序；消耗先按用户汇总统一口径估算kcal，再四舍五入为整千卡展示、降序排序和比较并列；两榜独立排序，同值并列按1/2/2/4名次，稳定显示顺序不改变名次。同一绑定且同意公开的用户跨场合并，同一有效片段只累计一次，重叠去重；暂停、离区、纯观看及无法核实的异常片段排除，提前结束保留已核实片段，只显示授权昵称。卡路里缺失或口径不一致的记录不进入消耗榜，不以0代替缺失；同口径有效0值显示0 kcal。符合时长口径的记录仍可进入时长榜，不从时长直接换算消耗。原型两榜值为模拟数据，整千卡为本次原型展示口径，真实估算公式、单位与体重处理须统一验收。</p>
-<p><strong>前三位展示</strong>：本站服务的时长榜前三位采用颁奖台展示，正常名次按左侧第2、中间第1、右侧第3排列，第1最高、第2次之、第3再次；保留头像、昵称和有效运动时长。并列时展示真实名次并使用相同高度，不为颁奖台打破并列；稳定显示顺序沿用现有规则。前8位预览和完整双榜范围不变，此次纯呈现调整不新增业务埋点。</p>
-<p><strong>双榜验收与埋点</strong>：核对默认时长、切换后的标题/单位/排序/前10位、两榜独立同值并列，以及缺失、不一致、有效0值、未授权和跨场去重。本站服务仍以时长前8位预览，进入完整榜可查看两榜；切换只改变查看维度，不新增或修改运动记录。榜单查看与切换优先复用既有事件，增加时长/卡路里维度；如事件已有埋点，则忽略，不重复新增。评审标注开关不进入业务埋点。</p>
-<p><strong>首页推荐</strong>：首页下方保留三个独立推荐按钮，每20秒按配置池循环更换，名称、图标和跳转目标同步更新。推荐优先选动作简单、准备步骤少的项目；不放高抬腿、跳跃或需座椅的体能内容。三个按钮不单独显示进度；仅在切换前5秒，于整排右下方显示一处“5秒后换一组”倒计时，切换后隐藏。鼠标停留、按住或键盘聚焦时，轮换与倒计时一起暂停，交互结束后从剩余时间继续。离开首页停止；页面隐藏不轮换，返回或恢复后重新计时，不连续补切。推荐由运营配置，不引入个性化算法；“低门槛”不等于适合所有人。</p>
-<p><strong>内容卡片</strong>：AI跟练、体能训练、运动视频的单项入口均保留动作图标区域，正式素材可替换；图标不替代教学。</p>
-<p><strong>复用范围</strong>：2026-10-29用户确认，热身运动、AI跟练和体能训练的过程体验与现有产品保持一致。站位准备、播放与识别、运动反馈、暂停、退出和领取沿用现有产品。体能单项和 AI 跟练的报告各有独立评审入口，趣味运动通过原有流程到达项目结算。</p>
-<h3 id="体能训练与-ai-跟练过程">体能训练与 AI 跟练过程</h3>
-<ul>
-<li>单人从项目或课程详情进入全屏校准，先确认全身站位。开练后左右分屏，左侧播放动作示范并显示剩余时间，右侧镜头上方同一张卡显示头像、昵称和个人成绩。体能显示完成次数。AI 跟练显示运动评分，动作评价在分数右侧。暂停或离区时停止计时及成绩更新。到点或确认结束后进入对应结算。</li>
-<li>多人准备显示 8 个编号站位。人进入区域时立即变绿，连续站稳 3 秒后显示已确认。区域内任一已确认者举右手连续 3 秒开练，开练人数以该时刻确认的站位为准。开练后，示范视频默认铺满设备屏幕。镜头与站位小窗贴右上角并半透明显示，实时成绩贴左侧，均叠放在主画面上。「切换」可互换主画面和小窗，保留视频进度、倒计时和个人成绩。AI 跟练在每人分数右侧显示该人的动作评价。部分人离区时暂停该人计分，其他人继续训练。全员离区才暂停全场。确认前离区重置站位进度，举手期间放下手或离区重置举手进度。</li>
-<li>原型的多人入口覆盖 AI 跟练和体能项目。多人模式开练时仅有 1 人确认则显示该人的单人结算。多人报告读取本轮名单和成绩。实机联调核对空间、站位顺序、举手识别与身份映射。</li>
-</ul>
-<h3 id="运动结算报告">运动结算报告</h3>
-<p>2026-11-24 确认横屏复用全民健身机竖屏的结算报告。运动结束后，按结算结果的项目类型选择报告。体能与 AI 跟练合计两套通用报告，趣味运动按项目使用各自的报告。</p>
-<div class="table-scroll"><table>
-<thead>
-<tr>
-<th>报告</th>
-<th>复用内容</th>
-<th>展示条件</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>体能单项（单人）</td>
-<td>项目名、本次成绩概览、运动曲线、同项目近期成绩</td>
-<td>屏内以运动项目名作为唯一标题，例如「提踵」。成绩随项目使用次数或秒数。概览按结果展示时长和消耗。曲线来自本次运动采集。近期成绩展示本人同项目且有权展示的记录，包含真实 0 值。没有可展示记录时隐藏整块，运动曲线占满该行。</td>
-</tr>
-<tr>
-<td>AI 跟练（单人）</td>
-<td>课程与本次内容、当前参与者、运动评分、运动时长、四项评价次数和疲劳反馈</td>
-<td>屏内唯一标题为「课程名·整套跟练」或「课程名·分节名」，例如「八段锦·整套跟练」。评价区固定显示完美、真棒、很好、不错四项次数。没有对应评价的项目显示 0，已有运动评分照常显示。</td>
-</tr>
-<tr>
-<td>趣味运动</td>
-<td>每个项目的本局结果及再玩入口</td>
-<td>一期单人「水果切切乐」优先展示一句本局表现和总分，下面列出基础分、果心分、连切分，切中水果数、果心切次数、最高连切及有效挥切时间。标题优先级、得分和示例见<a href="fruit-rules.html#10-结算字段与数据逻辑">单人切水果方案</a>。新增游戏按各自规则接入报告。</td>
-</tr>
-</tbody>
-</table></div>
-<p>采用全民健身机竖屏 v1.0 的报告，按横屏空间重排。体能参照<span title="工作区参照">竖屏 v1.0 产品基线</span>，AI 跟练以用户提供的三张现有竖屏结算图为参照。报告读取本次会话中已绑定参与者的结果。体能单项和 AI 跟练报告显示本次参与者的头像和昵称。多人跟练的头像、昵称和成绩归属同一人。体能近期成绩按数据授权展示。已核实的零值按 0 展示，缺失和未评分分别用相应空态。体能心率趋势、AI 跟练评价次数、疲劳值和提示均以真实字段接入为准。</p>
-<p>AI 跟练单人原型提供三种示例。三种均显示运动时长 3 分 25 秒、0～10 的疲劳刻度，示例高亮 1 并提示「很轻松，就像散步一样。」。</p>
-<div class="table-scroll"><table>
-<thead>
-<tr>
-<th>评价状态</th>
-<th style="text-align:right">运动评分</th>
-<th style="text-align:right">完美</th>
-<th style="text-align:right">真棒</th>
-<th style="text-align:right">很好</th>
-<th style="text-align:right">不错</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>很好／不错</td>
-<td style="text-align:right">70</td>
-<td style="text-align:right">0</td>
-<td style="text-align:right">0</td>
-<td style="text-align:right">0</td>
-<td style="text-align:right">10</td>
-</tr>
-<tr>
-<td>完美／真棒</td>
-<td style="text-align:right">95</td>
-<td style="text-align:right">8</td>
-<td style="text-align:right">10</td>
-<td style="text-align:right">0</td>
-<td style="text-align:right">0</td>
-</tr>
-<tr>
-<td>无评价</td>
-<td style="text-align:right">10</td>
-<td style="text-align:right">0</td>
-<td style="text-align:right">0</td>
-<td style="text-align:right">0</td>
-<td style="text-align:right">0</td>
-</tr>
-</tbody>
-</table></div>
-<p>示例分数只用于核对显示。评价次数及疲劳反馈沿用现有产品与结果接口口径。报告底部「返回首页」回到横屏首页，「再来一次」回当前课程详情后沿用现有流程。</p>
-<h4 id="体能训练和-ai-跟练的多人结算">体能训练和 AI 跟练的多人结算</h4>
-<ul>
-<li>一份报告汇总同一场的 2～8 位参与者。项目名或课程与分节作为全场标题，项目时长在页首展示一次。项目时长取本场共同时间轴，个人有效运动时间仍按各自有效片段计量。</li>
-<li>每位参与者一行，显示名次、头像、昵称。提踵表格显示完成次数与消耗（千卡）。AI 跟练表格显示个人评分、完美次数和真棒次数。按本场完成次数降序，前三名分别用金、银、铜标识与浅色行底突出。同次数并列，后续名次按 1、2、2、4 的方式顺延。按本场关联的账号读取数据，AI 跟练的评价次数没有对应项时显示 0。其他指标缺失时显示「—」。</li>
-<li>所有参与者的累计完成次数画在同一张图中，共用本场时间轴和次数刻度。曲线颜色与个人列表中姓名旁的色标对应，点选某人可突出该曲线，再点恢复全组。多人报告省去近期成绩。</li>
-<li>体能多人结算点击「再来一次」直接进入同一项目的多人训练准备，重新确认站位和参与者。</li>
-<li>评审可切换 2～8 人，检查 8 人时所有姓名、数值和操作可见、曲线末端与个人总完成次数一致，且同屏身份与成绩逐人对应。8 人是报告设计上限，现场多人检测、动作计数、能耗及评分接口另行联调验收。</li>
-</ul>
-<p>正常或提前结束时冻结一次结算，按有效记录逐人自动上报。退回和查看报告只读取已形成的结果，重试沿用原记录标识。切水果报告聚焦本局成绩，查询码和上报状态移出玩家结算界面。首页「运动记录查询」和本站服务继续提供通用微信小程序码，供用户查询本人记录。再玩开启新一轮运动，并重新关联本次参与的用户。</p>
-<p>评审可从详情设备外入口或页面总览打开体能和 AI 的示例报告。切水果报告可从游戏流程进入，也可在评审区分别查看打满 350 分、打满零命中、提前结束 45 分及 1280 分的高分排版示例。体能单项与 AI 跟练示例使用模拟头像、昵称和运动数据。</p>
-<p>屏端「页面总览」按开发方式分组。趣味运动本局结果、体能单项结算、AI 跟练结算归 Web 开发，其余屏端原型页面归 App 原生开发。</p>
-<p>验收按体能次数或计时、AI 整套或分节、AI 三种评价状态分别核对。检查真实 0 次和无评价占位、疲劳数据、返回首页、重进同一课程来源。切水果检查标题优先级、真实零值、三项分数之和、单手单次连切口径、有效挥切时间和高分排版。检查体能单项、单人跟练及多人跟练的头像、昵称与成绩是否对应，并核对查看权限、缺失数据、再玩新局及重复上报。报告样式和结果数据按正式竖屏参照版本与目标横屏联调确认。</p>
-<p><strong>运动身份与自动上报</strong>：单人、多人每次进入一次运动后，均由每位参与者完成人脸登录；新用户先注册，再关联本次运动。每人独立建立本次 <code>user_id</code> 与活动区/<code>track_id</code> 的映射，未完成登录或注册不开始计分，不按站位编号继承他人记录。再玩属于新一局，须重新完成本次身份关联，不沿用上一局登录态。正常结束、提前结束或确认离开时，按已核实有效记录逐人幂等自动上报；失败可重试，同一记录成功重传也不重复累计。重试只处理必要的运动记录，不等于保留用户登录态；持久化重试的技术策略与真实接口待核验。设备不保留可继续使用的用户登录态，也不提供主动清除信息按钮或清除确认弹窗。体能单项和 AI 跟练报告展示本次参与者的头像和昵称。</p>
-<p><strong>身份与上报验收</strong>：逐人核对既有用户人脸登录、新用户注册、未完成身份时不计分、活动区/<code>track_id</code> 换人不串号、再玩新局重新关联，以及正常/提前结束自动上报。核对超时、失败重试与重复成功回调不重复累计；结束后无可沿用登录态，无主动清除入口。小程序只查询本人账号的已上报记录；实际人脸、注册、用户映射与上报接口仍须联调。埋点优先复用身份关联、运动结束及上报结果，分别区分首报/重试、成功/失败；如事件已有埋点，则忽略，不重复新增，不把扫码查询记为记录保存或运动完成。</p>
-<p><strong>接入与验收</strong>：本期核对内容/分节、单人或多人模式传递、现有流程启动、结束返回，以及记录与榜单的数据衔接。既有识别、评分、计时、结果和权限规则按原产品核验，不另设阈值；缺失能力或不一致项单独记录并确认，不默认已完成横屏适配。相关事件优先复用既有埋点，如事件已有埋点，则忽略，不重复新增。</p>
-<p><strong>共用规则</strong>：详情左侧多媒体、右侧说明与选项，主操作固定右下，操作栏仅保留按钮；设备画面仅保留使用所需内容。两类复用流程保留以下文字约束，并核对现有实现与数据接口：站位号不代替身份，本场逐人登录/注册映射，换人不串记录，结束幂等自动上报；0分、未评分和未完成分开；整组录像须授权，视频失败不影响已核实成绩，生成、领取与分享分开统计。横屏接入按上述数据和权限要求验收。</p>
-<p><strong>评审使用</strong>：每个原型页面提供「原型说明」入口，以画面编号对应设备外条目，逐项解释用途、操作/跳转及规则；说明随页面、分类、状态与弹窗变化，支持双向定位。阅读时暂停自动轮换与计时，关闭后继续原进度并保留手动暂停状态，Escape可关闭。宽屏并列、窄屏下置。标注与说明仅为评审工具，不进入正式产品界面或业务埋点，训练校准和运动中支持逐页标注。</p>
-<p><strong>站点模拟</strong>：原型使用“上海三邻桥社区公园”。天气、空气、榜单与开放时段为演示信息，在设备画面外统一披露；不代表该公园已部署设备或接入真实环境数据。</p>
-<h2 id="7-关键缺口">7. 关键缺口</h2>
-<ul>
-<li><strong>内容接入</strong>：17门课程无时长字段，15门无分节说明；教学屏JSON仅含61个名称，无分类、正式ID、视频或强度信息；原表9项补充单列。一期12项候选逐项核对素材、姿态、朝向、强度与判定；不符合原版条件则延期，不改编原动作。</li>
-<li><strong>动作版本</strong>：一期核对提踵扶椅/不扶椅素材、前侧平举肩高提示与侧摆腿识别；徒手推天坐站冲突转后续，不作为一期接入项。原表的功效及绝对安全措辞不原样搬入设备。</li>
-<li><strong>卡路里</strong>：消耗榜已纳入本期范围；现有清单仅9项提供系数，单位、体重处理与公式未定义，须统一估算口径并补齐数据接入。缺失或口径不一致不进入消耗榜，原型值不得作为真实消耗依据。</li>
-<li><strong>联调与现场</strong>：核验教育横屏实际版本、人脸登录与新用户注册、原生与接口、逐人活动区/track_id映射、有效时长、幂等上报和重试、并发识别、录像、小程序正式二维码与本人查询权限。身份与自动上报业务已明确，真实接口及重试持久化策略仍待核验。教育8人不等于户外能力，源码可见不等于联调或验收完成。</li>
-<li><strong>首发与试点</strong>：确定可发布课程/动作、游戏首发数量、热身与视频片单、场地与硬件条件；记录和整组视频目标保留，依赖不足时须明确处理方案。</li>
-</ul>
-<h2 id="8-首期交付与后续">8. 首期交付与后续</h2>
-<p>先评审本期内容入口与详情、趣味运动和本站服务，再逐项核对三类现有流程接入，完成横屏适配、榜单与小程序联调及场地验收。当前目录数量不等于已上线数量，原型不代替实机验收；不以“只需排版”估算工期。2026-10-29按用户授权将v0.6公开派生快照发布到FitForAll的独立横屏项目，旧独立站v0.4保留；原始资料与后续本地修改不自动发布。</p>
-<p>第二期纳入广场舞，届时确认正式片单和素材。后续补齐已验证游戏，再考虑快捷开课、收藏、精细反馈、活动运营与个人剪辑。卡路里消耗榜本期纳入，按统一估算口径接入与验收；智慧步道联动另立范围。本期不做个性化推荐、自动个人剪辑、自由交叉跑动的复杂多人赛事、积分商城、开放式AI对话及健康诊断。</p>
-<p><strong>2026-11-02变更</strong>：完整排行榜由单一时长榜调整为时长/卡路里两榜，默认时长；本站服务仍保留时长前8位预览。旧结论已存入 <code>历史归档/2026-11-02-双榜调整前/</code>，本轮本地39项检查及线上39项核验通过，PR #39已合并，Pages部署成功；记录见 <code>核验/2026-11-02/双排行榜线上核验.json</code>。</p>
-<p><strong>2026-11-02展示调整</strong>：本站服务前三位改为颁奖台，左2中1右3；并列保留真实名次和相同高度。调整前资料保存在 <code>历史归档/2026-11-02-颁奖台调整前/</code>，本轮核验与发布另行记录。</p>
-<p><strong>2026-11-03 结果页查询调整（历史记录）</strong>：趣味运动结果页当时直接展示与本站服务共用的通用微信小程序码，仅供本人查询运动前登录关联、结束后自动上报的记录。当前查询入口以本页「运动结算报告」为准。</p>
-<p><strong>单人切果专项方案</strong>：<a href="fruit-rules.html">详细方案</a>列出切果专项素材、组件适配、出果、计分、输入、反馈与验收，共50个运行资源、4个适配源组件、9组表现样例。单人一局60秒及结算计分已确认。31波80果、轨迹判定和反馈时序为首轮样机建议，待实机验证。评审版支持点按演示及四种结算样例。</p>
-<p><strong>2026-11-03共用规则调整</strong>：单人/多人每局均逐人登录或注册关联本次记录，结束幂等自动上报；设备不保留登录态，取消主动清除信息操作。三类已复用过程不另画页面，按本次共用规则回归既有接入。调整前资料存于 <code>历史归档/2026-11-03-运动身份与自动上报调整前/</code>；本轮核验与发布另行记录。</p>
-<p><strong>2026-11-04首页榜单入口</strong>：首页标题行的“今日运动榜”直接打开完整排行榜（<code>#rankings</code>），默认运动时长榜，可切换卡路里消耗榜，两榜分别显示前10位；不先进入本站服务前8位预览。本站服务入口及其预览保持原逻辑。</p>
-<h2 id="2026-11-06-管理后台纳入本期">2026-11-06 管理后台纳入本期</h2>
-<p>新增ADMIN-VIDEO-001：运动视频页顶部增加带设备图标的AI全民健身机、AI全民运动站Tab，切换当前产品视频列表，原有已发布/草稿箱及上传管理流程复用。</p>
-<p>新增ADMIN-NOTICE-001：公告设置维护一条当前公告，支持创建、编辑、展示/隐藏；固定提示仅支持AI全民运动站，不支持全民健身机。屏端沿用现有公告位，产品及站点数据隔离、真实同步须联调。</p>
-<p>详见<a href="admin-requirements.html">管理后台需求</a>及<a href="admin.html#videos">后台评审示意</a>。</p>
-<p><strong>2026-11-06公告范围收敛</strong>：一期不做屏端公告列表/详情等二级页面，只保留首页底部后台配置的一条公告，不可点击跳转；本站服务移除公告入口，旧<code>#notices</code>地址回到首页。后台仍可配置公告名称/内容及展示、隐藏，且仅支持AI全民运动站。</p>
-<h2 id="2026-11-06-本期埋点">2026-11-06 本期埋点</h2>
-<p>本期屏端与后台采集需求见<a href="tracking.html">埋点网页</a>及<a href="tracking.html">埋点文本</a>。覆盖内容发现、逐人身份与运动/上报、单人切水果汇总、视频/双榜/二维码展示、后台产品切换与公告配置生效。已有事件优先复用，点击、实际开始、结算及入库分别统计；24组需求不等于24个新增事件，最终字典与SDK接入待研发确认。</p>
-<p><strong>2026-11-06屏端搜索移除</strong>：考虑屏前输入体验，一期移除搜索输入框、查找按钮及关键词相关逻辑/说明，按大类、课程类型与分页浏览；空分类提示课程准备中，不唤起键盘。埋点不采集屏端搜索事件，后台与评审文档阅读工具不受影响。</p>
-<p><strong>2026-11-06教学屏清单更新</strong>：以用户指定《动作训练项目.json》的61项名称为基础；原表9项有ID补充记录单列，合计70条，7个仅旧表存在且无ID的名称留作对照，不自动扩库。替代此前原34项筛3项的范围。本期12项候选：全身—站姿拉伸、开合跳；上肢—平举环绕、上肢拉伸、前侧平举；下肢—深蹲、提膝击掌、提踵、单侧外摆腿；核心纳入收腹提膝、身体侧屈、肘碰膝。其余58项见<a href="fitness-scope.md">后续体能需求池</a>，<a href="fitness-scope.md">筛选与核验说明</a>为当前口径。JSON只有名称，分类与适用性属于选型判断；不新增、改编或按数量凑动作，原素材、ID与判定仍须核验。</p>
-<p>2026-11-06用户最新确认：全身保留开合跳；收腹提膝、身体侧屈、肘碰膝纳入核心分类，移除入口、详情中的姿态和座椅相关说明。当前12项：全身2、上肢3、核心3、下肢4。</p>
-<p>2026-11-06核心三项展示规则：收腹提膝、身体侧屈、肘碰膝按简化名称进入核心汇总，并保留动作图标。详情不再展示姿态和座椅要求；既有稳定ID及原始来源映射保留，真实素材和识别另行核对。</p>
-<p>2026-11-10 本站服务新增设备设置入口。本站服务标题右侧提供小齿轮入口。点击进入设备设置，正式产品复用教学屏的设置项目、操作流程、权限、默认值和配置保存规则。原型保留设置入口示意。联调以教学屏实际设置页为准。</p>
-<p>2026-11-10 首页点击「运动记录查询」原地弹出通用微信小程序码，关闭浮窗后继续浏览首页。设备设置弹窗标题下提示「设备设置功能沿用教学屏」。</p>
+<title>公园横屏 v1.0 · 功能详细说明 · FitForAll</title>
+<link rel="stylesheet" href="requirements.css">
+<script defer src="requirements.js"></script>
+</head>
+<body>
+<main class="req" id="top">
+<article aria-labelledby="doc-title">
+  <header class="intro">
+    <div>
+      <p class="edition">研发评审稿 <span>v1.0</span> <time datetime="2026-12-24">2026-12-24 更新</time></p>
+      <h1 id="doc-title">公园横屏 · 功能详细说明</h1>
+    </div>
+    <nav aria-label="相关资料">
+      <a href="test-cases.html#11-待确认的验收口径">待确认项</a>
+      <a href="admin.html#videos" target="_blank" rel="noopener">后台原型 ↗</a>
+      <a class="primary" href="index.html#home" target="_blank" rel="noopener">屏端原型 ↗</a>
+    </nav>
+  </header>
+  <details class="scope">
+    <summary>版本范围、设计稿与变更记录</summary>
+    <div class="overview">
+      <section><h2>一期交付范围</h2>
+        <p>公园运动站面向个人和临时组队用户。屏端共 23 个页面，20 个由 App 原生开发，水果切切乐、体能单项、AI 跟练的 3 个结算页由 Web 开发。后台负责分产品管理视频和运动站公告。</p>
+        <p>首页布局以<a href="home-design.jpg" target="_blank" rel="noopener">首页设计定稿 ↗</a>为准。其余截图来自评审原型，数据为模拟。身份、素材、识别效果和上报仍需实机验收。</p>
+        <p><a href="admin-requirements.html">管理后台需求</a>　<a href="fruit-rules.html">水果切切乐规则</a>　<a href="tracking.html">埋点需求</a></p>
+      </section>
+      <section><h2>变更记录</h2>
+        <dl>
+          <dt>2026-12-24</dt><dd>按模块逐项列出交互、数据边界和截图，关联具体测试用例。产品版本沿用 v1.0。</dd>
+          <dt>2026-11-30</dt><dd>整理<a href="test-cases.html">测试用例</a>，区分原型可核对的状态和实机验收条件。</dd>
+          <dt>2026-11-26</dt><dd>保留<a href="requirements-brief.html">原简版需求</a>供追溯项目背景、目标和早期范围。交互变更以本清单为准。</dd>
+        </dl>
+      </section>
+    </div>
+  </details>
+  <div class="bar" hidden>
+    <label class="search">
+      <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+      <input type="search" aria-label="搜索功能、细节或用例编号" placeholder="搜索功能、细节或用例编号">
+    </label>
+    <select id="module" aria-label="筛选模块"><option value="">全部模块</option></select>
+    <select id="platform" aria-label="筛选开发端"><option value="">全部开发端</option></select>
+    <button type="button" id="clear" hidden>重置</button>
+    <span id="total" role="status"></span>
+    <button type="button" id="print">打印清单</button>
+  </div>
+  <table aria-label="公园横屏功能需求">
+    <colgroup><col class="c1"><col class="c2"><col class="c3"><col><col class="c5"></colgroup>
+    <thead><tr><th scope="col">序号</th><th scope="col">模块</th><th scope="col">功能 <span>／ 测试用例</span></th><th scope="col">功能详细说明</th><th scope="col">截图与备注 <span>／ 点击放大</span></th></tr></thead>
+    <tbody>
+    <tr id="req-01">
+      <td class="num"><a href="#req-01" aria-label="定位第 01 项">01</a></td>
+      <td class="module"><span>首页与导航</span><small>App 原生</small></td>
+      <th scope="row"><strong>首页布局与站点信息</strong>
+        <div class="tests"><a href="test-cases.html#HP-01" title="查看测试用例 HP-01">HP-01</a></div><a class="action" href="index.html#home" target="_blank" rel="noopener">查看原型 ↗</a>
+      </th>
+      <td class="rules">
+        <ul>
+          <li>顶栏左侧显示公园名和运动站编号，右侧依次显示天气、空气质量、日期、时间和设置。长名称不能遮住设置入口。</li>
+          <li>左侧常驻首页、AI 跟练、趣味运动、体能训练、运动视频。左下方单独放今日运动榜和运动记录查询，不提供收起或换边。</li>
+          <li>中间左侧放三门跟练课程，右侧放三条视频。下方是三个独立推荐入口，底栏保留品牌、公告与安全提示。</li>
+        </ul>
+      </td>
+      <td class="refs"><div class="pictures"><a class="shot" href="home-design.jpg" aria-label="放大查看首页视觉定稿"><img src="home-design.jpg" loading="eager" alt="首页视觉定稿"><span>首页视觉定稿</span></a></div><small>布局以定稿为准。下方交互截图中的右侧导航仅用于核对跳转。</small></td>
+    </tr>
+    <tr id="req-02">
+      <td class="num"><a href="#req-02" aria-label="定位第 02 项">02</a></td>
+      <td class="module"><span>首页与导航</span><small>App 原生</small></td>
+      <th scope="row"><strong>课程、视频与快捷入口</strong>
+        <div class="tests"><a href="test-cases.html#HP-02" title="查看测试用例 HP-02">HP-02</a></div><a class="action" href="index.html#home" target="_blank" rel="noopener">查看原型 ↗</a>
+      </th>
+      <td class="rules">
+        <ul>
+          <li>点「一起跟练」下的课程进入对应课程详情，点视频进入该视频详情。「全部课程」「全部视频」各自打开对应目录。</li>
+          <li>下方三张卡分别直达所选课程、体能项目或玩法说明。卡名、图片和目标内容 ID 必须同步更新。</li>
+          <li>推荐由运营配置，优先选准备步骤少的内容。体能推荐排除高抬腿、跳跃和需座椅的动作，趣味推荐只进入水果切切乐。</li>
+        </ul>
+      </td>
+      <td class="refs"><div class="pictures"><a class="shot" href="requirement-images/home.webp" aria-label="放大查看首页交互原型"><img src="requirement-images/home.webp" loading="eager" alt="首页交互原型"><span>首页交互原型</span></a></div></td>
+    </tr>
+    <tr id="req-03">
+      <td class="num"><a href="#req-03" aria-label="定位第 03 项">03</a></td>
+      <td class="module"><span>首页与导航</span><small>App 原生</small></td>
+      <th scope="row"><strong>推荐轮换与打断</strong>
+        <div class="tests"><a href="test-cases.html#HP-03" title="查看测试用例 HP-03">HP-03</a> <a href="test-cases.html#HP-04" title="查看测试用例 HP-04">HP-04</a></div><a class="action" href="index.html#home" target="_blank" rel="noopener">查看原型 ↗</a>
+      </th>
+      <td class="rules">
+        <ul>
+          <li>三个位置各用自己的配置池，每 20 秒统一换组。前 15 秒不提示，最后 5 秒仅在整排右下显示一处倒计时。换组即隐藏。</li>
+          <li>悬停、按住或键盘聚焦时，换组和倒计时一起暂停。释放后从剩余时间继续。</li>
+          <li>离开首页或页面隐藏后停止。回到首页重计 20 秒，期间错过的轮次不补切。</li>
+        </ul>
+      </td>
+      <td class="refs"><div class="pictures"><a class="shot" href="requirement-images/home-next.webp" aria-label="放大查看轮换后的推荐卡"><img src="requirement-images/home-next.webp" loading="eager" alt="轮换后的推荐卡"><span>轮换后的推荐卡</span></a></div><small>示例中间卡由「前侧平举」换为「单侧外摆腿」。</small></td>
+    </tr>
+    <tr id="req-04">
+      <td class="num"><a href="#req-04" aria-label="定位第 04 项">04</a></td>
+      <td class="module"><span>首页与导航</span><small>App 原生</small></td>
+      <th scope="row"><strong>公告、榜单与设置</strong>
+        <div class="tests"><a href="test-cases.html#HP-05" title="查看测试用例 HP-05">HP-05</a> <a href="test-cases.html#HP-06" title="查看测试用例 HP-06">HP-06</a></div><a class="action" href="index.html#board" target="_blank" rel="noopener">查看本站服务 ↗</a>
+      </th>
+      <td class="rules">
+        <ul>
+          <li>短公告静态展示，超长时滚动，隐藏后移除公告内容。安全提示独立保留。点击公告不跳转，旧公告页链接回首页。</li>
+          <li>奖杯直接打开「今日排行榜」的运动时长榜，记录入口原地弹出小程序查询码。右上齿轮打开设备设置。</li>
+          <li>本站服务保留榜单预览和查询入口，不再设公告详情。</li>
+        </ul>
+      </td>
+      <td class="refs"><div class="pictures"><a class="shot" href="home-design.jpg" aria-label="放大查看底栏与左下服务入口"><img src="home-design.jpg" loading="eager" alt="底栏与左下服务入口"><span>底栏与左下服务入口</span></a></div></td>
+    </tr>
+    <tr id="req-05">
+      <td class="num"><a href="#req-05" aria-label="定位第 05 项">05</a></td>
+      <td class="module"><span>首页与导航</span><small>App 原生</small></td>
+      <th scope="row"><strong>返回、切换与屏幕适配</strong>
+        <div class="tests"><a href="test-cases.html#UI-01" title="查看测试用例 UI-01">UI-01</a> <a href="test-cases.html#UI-02" title="查看测试用例 UI-02">UI-02</a> <a href="test-cases.html#UI-03" title="查看测试用例 UI-03">UI-03</a> <a href="test-cases.html#UI-04" title="查看测试用例 UI-04">UI-04</a></div><a class="action" href="index.html#home" target="_blank" rel="noopener">查看原型 ↗</a>
+      </th>
+      <td class="rules">
+        <ul>
+          <li>浏览页按实际来源返回，恢复分类和页码，并高亮所属模块。校准与训练独占设备画面。</li>
+          <li>运动中切换模块先确认。取消保留本场进度，确认后按当前阶段退出或提前结算一次。</li>
+          <li>按 16∶9 适配，至少检查 1280 × 720。图片保持比例，优先裁两侧背景。长标题、计时、曲线和操作区不得互相遮挡或越界。</li>
+        </ul>
+      </td>
+      <td class="refs"><div class="pictures"><a class="shot" href="requirement-images/home.webp" aria-label="放大查看常驻模块与导航"><img src="requirement-images/home.webp" loading="eager" alt="常驻模块与导航"><span>常驻模块与导航</span></a></div><small>页面总览、标注和模拟控件仅供评审，不进入设备界面。</small></td>
+    </tr>
+    <tr id="req-06" class="section-start">
+      <td class="num"><a href="#req-06" aria-label="定位第 06 项">06</a></td>
+      <td class="module"><span>内容目录</span><small>App 原生</small></td>
+      <th scope="row"><strong>分类、分页与空态</strong>
+        <div class="tests"><a href="test-cases.html#CT-03" title="查看测试用例 CT-03">CT-03</a></div><a class="action" href="index.html#library" target="_blank" rel="noopener">查看原型 ↗</a>
+      </th>
+      <td class="rules">
+        <ul>
+          <li>跟练、体能和运动视频目录均按分类浏览，不设搜索。内容卡片保留动作图标或封面，正式素材可替换。主动切换分类从第一页开始，打开详情再返回保留原页码。</li>
+          <li>首页和末页不能越界，末页按实际数量展示。空分类保留切换与返回。无可用内容时不拼入其他分类的项目。</li>
+          <li>一期隐藏热身入口，不把待定内容列成可启动项目。</li>
+        </ul>
+      </td>
+      <td class="refs"><div class="pictures"><a class="shot" href="requirement-images/fitness-list.webp" aria-label="放大查看体能分类目录"><img src="requirement-images/fitness-list.webp" loading="eager" alt="体能分类目录"><span>体能分类目录</span></a></div></td>
+    </tr>
+    <tr id="req-07">
+      <td class="num"><a href="#req-07" aria-label="定位第 07 项">07</a></td>
+      <td class="module"><span>内容目录</span><small>App 原生</small></td>
+      <th scope="row"><strong>AI 跟练课程清单</strong>
+        <div class="tests"><a href="test-cases.html#CT-01" title="查看测试用例 CT-01">CT-01</a></div><a class="action" href="index.html#courses" target="_blank" rel="noopener">查看原型 ↗</a>
+      </th>
+      <td class="rules">
+        <ul>
+          <li>当前评审目录共 17 门，按健身气功 5 门、健身体操 4 门、专项提升 8 门排列。</li>
+          <li>点课程卡进入同名课程，切分类更新整组列表。广场舞待正式片单确认后再开放。</li>
+        </ul>
+      </td>
+      <td class="refs"><div class="pictures"><a class="shot" href="requirement-images/follow-catalog.webp" aria-label="放大查看健身气功课程"><img src="requirement-images/follow-catalog.webp" loading="eager" alt="健身气功课程"><span>健身气功课程</span></a></div></td>
+    </tr>
+    <tr id="req-08">
+      <td class="num"><a href="#req-08" aria-label="定位第 08 项">08</a></td>
+      <td class="module"><span>内容目录</span><small>App 原生</small></td>
+      <th scope="row"><strong>整套、分节与跟练模式</strong>
+        <div class="tests"><a href="test-cases.html#CT-05" title="查看测试用例 CT-05">CT-05</a> <a href="test-cases.html#CT-06" title="查看测试用例 CT-06">CT-06</a> <a href="test-cases.html#CT-07" title="查看测试用例 CT-07">CT-07</a></div><a class="action" href="index.html#detail" target="_blank" rel="noopener">查看课程详情 ↗</a>
+      </th>
+      <td class="rules">
+        <ul>
+          <li>左侧显示预览，右侧选择整套或分节，并切换单人、多人。点右下「开始跟练」进入相应校准或站位。</li>
+          <li>五禽戏、易筋经等按来源列出分节。无分节只提供整套，无时长就隐藏时长。切回整套须清空旧分节。</li>
+          <li>课程 ID、分节 ID、模式贯穿准备、跟练及报告。切换课程后禁止沿用上一门的选择。</li>
+        </ul>
+      </td>
+      <td class="refs"><div class="pictures"><a class="shot" href="requirement-images/follow-detail.webp" aria-label="放大查看五禽戏整套与分节"><img src="requirement-images/follow-detail.webp" loading="eager" alt="五禽戏整套与分节"><span>五禽戏整套与分节</span></a></div><small>原型可从课程目录选择「五禽戏」。</small></td>
+    </tr>
+    <tr id="req-09">
+      <td class="num"><a href="#req-09" aria-label="定位第 09 项">09</a></td>
+      <td class="module"><span>内容目录</span><small>App 原生</small></td>
+      <th scope="row"><strong>体能一期候选</strong>
+        <div class="tests"><a href="test-cases.html#CT-02" title="查看测试用例 CT-02">CT-02</a></div><a class="action" href="index.html#library" target="_blank" rel="noopener">查看原型 ↗</a>
+      </th>
+      <td class="rules">
+        <ul>
+          <li>全身 2 项为站姿拉伸、开合跳。上肢 3 项为平举环绕、上肢拉伸、前侧平举。</li>
+          <li>核心 3 项为收腹提膝、身体侧屈、肘碰膝。下肢 4 项为深蹲、提膝击掌、提踵、单侧外摆腿。</li>
+          <li>教学屏 61 项加补充记录 9 项，选出上述 12 项，其余 58 项后续评估。上线前逐项核对正式 ID、素材、识别和单位。</li>
+        </ul>
+      </td>
+      <td class="refs"><div class="pictures"><a class="shot" href="requirement-images/fitness-list.webp" aria-label="放大查看全身及部位分类"><img src="requirement-images/fitness-list.webp" loading="eager" alt="全身及部位分类"><span>全身及部位分类</span></a></div><small>12 项为评审候选，正式发布清单待核。</small></td>
+    </tr>
+    <tr id="req-10">
+      <td class="num"><a href="#req-10" aria-label="定位第 10 项">10</a></td>
+      <td class="module"><span>内容目录</span><small>App 原生</small></td>
+      <th scope="row"><strong>体能项目详情与开练</strong>
+        <div class="tests"><a href="test-cases.html#CT-05" title="查看测试用例 CT-05">CT-05</a> <a href="test-cases.html#CT-08" title="查看测试用例 CT-08">CT-08</a></div><a class="action" href="index.html#library" target="_blank" rel="noopener">从体能目录进入 ↗</a>
+      </th>
+      <td class="rules">
+        <ul>
+          <li>左侧显示当前动作示范，右侧放分类、说明和单人／多人选择。长说明在内容区内滚动，右下「开始训练」保持可点。</li>
+          <li>入口和详情不另列姿态、座椅标签。开始时按项目 ID 和模式进入对应准备页，不能借用其他动作的计数方式。</li>
+          <li>前侧平举的肩高判定、提踵的支撑条件和单侧外摆腿的方向需与原示范核对，未对齐时标为待验收。</li>
+        </ul>
+      </td>
+      <td class="refs"><div class="pictures"><a class="shot" href="requirement-images/fitness-detail.webp" aria-label="放大查看提踵与训练模式"><img src="requirement-images/fitness-detail.webp" loading="eager" alt="提踵与训练模式"><span>提踵与训练模式</span></a></div></td>
+    </tr>
+    <tr id="req-11" class="section-start">
+      <td class="num"><a href="#req-11" aria-label="定位第 11 项">11</a></td>
+      <td class="module"><span>运动视频</span><small>App 原生</small></td>
+      <th scope="row"><strong>视频分类与详情</strong>
+        <div class="tests"><a href="test-cases.html#CT-04" title="查看测试用例 CT-04">CT-04</a></div><a class="action" href="index.html#home" target="_blank" rel="noopener">从首页打开视频 ↗</a>
+      </th>
+      <td class="rules">
+        <ul>
+          <li>首页点单条视频进详情，点「全部视频」或模块导航进入目录。按运动准备、动作讲解、体育知识筛选。</li>
+          <li>卡片、详情、播放页使用同一视频 ID 和标题。详情显示预览与说明，点播放后进入纯观看流程。</li>
+        </ul>
+      </td>
+      <td class="refs"><div class="pictures"><a class="shot" href="requirement-images/video-list.webp" aria-label="放大查看视频分类"><img src="requirement-images/video-list.webp" loading="eager" alt="视频分类"><span>视频分类</span></a><a class="shot" href="requirement-images/video-detail.webp" aria-label="放大查看视频详情"><img src="requirement-images/video-detail.webp" loading="eager" alt="视频详情"><span>视频详情</span></a></div><small>截图为示例片单。</small></td>
+    </tr>
+    <tr id="req-12">
+      <td class="num"><a href="#req-12" aria-label="定位第 12 项">12</a></td>
+      <td class="module"><span>运动视频</span><small>App 原生</small></td>
+      <th scope="row"><strong>播放、暂停与重试</strong>
+        <div class="tests"><a href="test-cases.html#VD-01" title="查看测试用例 VD-01">VD-01</a> <a href="test-cases.html#VD-02" title="查看测试用例 VD-02">VD-02</a> <a href="test-cases.html#VD-03" title="查看测试用例 VD-03">VD-03</a></div><a class="action" href="index.html#home" target="_blank" rel="noopener">从首页播放 ↗</a>
+      </th>
+      <td class="rules">
+        <ul>
+          <li>播放时显示标题、已播时长、总时长与进度。暂停时画面、进度和观看计时同步冻结，继续从原位置播放。</li>
+          <li>加载中避免重复起播，失败时允许重试或退出。切换资源后忽略旧请求的迟到结果。</li>
+          <li>切换模块先确认。取消则继续观看，确认后释放播放资源并前往所选模块，不能误计为自然播完。</li>
+        </ul>
+      </td>
+      <td class="refs"><div class="pictures"><a class="shot" href="requirement-images/video-play.webp" aria-label="放大查看正在播放"><img src="requirement-images/video-play.webp" loading="eager" alt="正在播放"><span>正在播放</span></a><a class="shot" href="requirement-images/video-paused.webp" aria-label="放大查看播放暂停"><img src="requirement-images/video-paused.webp" loading="eager" alt="播放暂停"><span>播放暂停</span></a></div></td>
+    </tr>
+    <tr id="req-13">
+      <td class="num"><a href="#req-13" aria-label="定位第 13 项">13</a></td>
+      <td class="module"><span>运动视频</span><small>App 原生</small></td>
+      <th scope="row"><strong>结束观看与再看</strong>
+        <div class="tests"><a href="test-cases.html#VD-02" title="查看测试用例 VD-02">VD-02</a> <a href="test-cases.html#VD-04" title="查看测试用例 VD-04">VD-04</a></div><a class="action" href="index.html#home" target="_blank" rel="noopener">从首页播放 ↗</a>
+      </th>
+      <td class="rules">
+        <ul>
+          <li>自然播完自动进入观看结束页。点「结束观看」需二次确认，取消继续观看，确认也进入结束页。按实际观看时长区分自然播完与提前结束。</li>
+          <li>「再看一次」从同一视频的开头播放，「返回列表」回视频目录。</li>
+          <li>观看仅记录观看时长和结果，不开运动场次，不生成成绩、消耗、运动记录或榜单数据。</li>
+        </ul>
+      </td>
+      <td class="refs"><div class="pictures"><a class="shot" href="requirement-images/video-confirm.webp" aria-label="放大查看主动结束确认"><img src="requirement-images/video-confirm.webp" loading="eager" alt="主动结束确认"><span>主动结束确认</span></a><a class="shot" href="requirement-images/video-end.webp" aria-label="放大查看观看结束"><img src="requirement-images/video-end.webp" loading="eager" alt="观看结束"><span>观看结束</span></a></div></td>
+    </tr>
+    <tr id="req-14" class="section-start">
+      <td class="num"><a href="#req-14" aria-label="定位第 14 项">14</a></td>
+      <td class="module"><span>单人训练</span><small>App 原生</small></td>
+      <th scope="row"><strong>全屏校准与起练</strong>
+        <div class="tests"><a href="test-cases.html#TR-01" title="查看测试用例 TR-01">TR-01</a> <a href="test-cases.html#TR-02" title="查看测试用例 TR-02">TR-02</a></div><a class="action" href="index.html#fitnessCalibration" target="_blank" rel="noopener">查看原型 ↗</a>
+      </th>
+      <td class="rules">
+        <ul>
+          <li>体能和 AI 跟练先全屏展示镜头，引导单人完整站进框内。站稳后确认，未确认就离区须清空本轮准备进度。</li>
+          <li>完成身份关联和站位确认后才进入开练倒计时。准备和倒计时期间不计时、不计成绩。</li>
+          <li>正式开始后切为左右分屏。再次开始建立新场次，成绩从本场初值开始。</li>
+        </ul>
+      </td>
+      <td class="refs"><div class="pictures"><a class="shot" href="requirement-images/fitness-cal.webp" aria-label="放大查看体能 · 待入区"><img src="requirement-images/fitness-cal.webp" loading="eager" alt="体能 · 待入区"><span>体能 · 待入区</span></a><a class="shot" href="requirement-images/follow-cal.webp" aria-label="放大查看AI 跟练 · 站稳中"><img src="requirement-images/follow-cal.webp" loading="eager" alt="AI 跟练 · 站稳中"><span>AI 跟练 · 站稳中</span></a></div><small>原型演示 3 秒倒计时，单人实机站稳阈值待联调。</small></td>
+    </tr>
+    <tr id="req-15">
+      <td class="num"><a href="#req-15" aria-label="定位第 15 项">15</a></td>
+      <td class="module"><span>单人训练</span><small>App 原生</small></td>
+      <th scope="row"><strong>单人体能计数</strong>
+        <div class="tests"><a href="test-cases.html#TR-02" title="查看测试用例 TR-02">TR-02</a> <a href="test-cases.html#TR-08" title="查看测试用例 TR-08">TR-08</a></div><a class="action" href="index.html#fitnessTraining" target="_blank" rel="noopener">查看原型 ↗</a>
+      </th>
+      <td class="rules">
+        <ul>
+          <li>左半屏播放所选动作示范，顶部显示项目和剩余时间。右半屏保持本人镜头，顶部同一卡展示头像、昵称与完成量。</li>
+          <li>项目按正式规则计次或计时，识别有效动作后更新对应数值与单位。下方保留进度、暂停和结束。</li>
+          <li>示例提踵已完成 8 次、剩余 24 秒。成绩和剩余时间分属两侧，不再展示「本人画面」标题。</li>
+        </ul>
+      </td>
+      <td class="refs"><div class="pictures"><a class="shot" href="requirement-images/fitness-live.webp" aria-label="放大查看提踵 · 实时计数"><img src="requirement-images/fitness-live.webp" loading="eager" alt="提踵 · 实时计数"><span>提踵 · 实时计数</span></a></div></td>
+    </tr>
+    <tr id="req-16">
+      <td class="num"><a href="#req-16" aria-label="定位第 16 项">16</a></td>
+      <td class="module"><span>单人训练</span><small>App 原生</small></td>
+      <th scope="row"><strong>单人跟练评分</strong>
+        <div class="tests"><a href="test-cases.html#TR-08" title="查看测试用例 TR-08">TR-08</a></div><a class="action" href="index.html#followTraining" target="_blank" rel="noopener">查看原型 ↗</a>
+      </th>
+      <td class="rules">
+        <ul>
+          <li>左侧显示课程、整套或分节、剩余时间与示范视频。右侧镜头上方用同一卡展示头像、昵称和实时评分。</li>
+          <li>分数随动作更新，评价紧挨本人的得分右侧。教练演示不参与评分。</li>
+          <li>原型模拟分数逐步上涨。正式数值及「完美、真棒、很好、不错」评价以识别结果为准。</li>
+        </ul>
+      </td>
+      <td class="refs"><div class="pictures"><a class="shot" href="requirement-images/follow-live.webp" aria-label="放大查看八段锦 · 实时评分"><img src="requirement-images/follow-live.webp" loading="eager" alt="八段锦 · 实时评分"><span>八段锦 · 实时评分</span></a></div></td>
+    </tr>
+    <tr id="req-17" class="section-start">
+      <td class="num"><a href="#req-17" aria-label="定位第 17 项">17</a></td>
+      <td class="module"><span>多人训练</span><small>App 原生</small></td>
+      <th scope="row"><strong>八个站位与就绪</strong>
+        <div class="tests"><a href="test-cases.html#TR-03" title="查看测试用例 TR-03">TR-03</a> <a href="test-cases.html#TR-04" title="查看测试用例 TR-04">TR-04</a></div><a class="action" href="index.html#followGroupCalibration" target="_blank" rel="noopener">查看原型 ↗</a>
+      </th>
+      <td class="rules">
+        <ul>
+          <li>体能和 AI 多人模式沿用全屏镜头，固定显示 1～8 号区域和逐人名单。空位为待加入，一个人只能占一个站位。</li>
+          <li>进入后区域立即变绿并充能，连续站稳满 3 秒确认。未满 3 秒离开则清空该位进度，其他人不受影响。</li>
+          <li>满 8 人后不接管新加入者。重叠、遮挡或换位时避免冒用他人身份，按实机识别结果验证。</li>
+        </ul>
+      </td>
+      <td class="refs"><div class="pictures"><a class="shot" href="requirement-images/group-cal.webp" aria-label="放大查看两人就绪、6 号充能"><img src="requirement-images/group-cal.webp" loading="eager" alt="两人就绪、6 号充能"><span>两人就绪、6 号充能</span></a></div><small>8 人为界面上限，各动作稳定支持人数待实测。</small></td>
+    </tr>
+    <tr id="req-18">
+      <td class="num"><a href="#req-18" aria-label="定位第 18 项">18</a></td>
+      <td class="module"><span>多人训练</span><small>App 原生</small></td>
+      <th scope="row"><strong>举右手启动与锁定名单</strong>
+        <div class="tests"><a href="test-cases.html#TR-05" title="查看测试用例 TR-05">TR-05</a> <a href="test-cases.html#TR-06" title="查看测试用例 TR-06">TR-06</a></div><a class="action" href="index.html#fitnessGroupCalibration" target="_blank" rel="noopener">查看体能多人站位 ↗</a>
+      </th>
+      <td class="rules">
+        <ul>
+          <li>任一已确认者在区域内连续举右手满 3 秒，按此刻已确认且已关联身份的人数启动。举左手、提前放下或离区均不能触发，重新举手从零计。</li>
+          <li>举手期间新完成确认的人可以加入。未完成确认、身份未关联或开始后才进区的人不能接管本场。</li>
+          <li>0 人不开练。多人模式只有 1 人也能完成本场，结算使用单人报告。2～8 人使用多人报告。</li>
+        </ul>
+      </td>
+      <td class="refs"><div class="pictures"><a class="shot" href="requirement-images/group-hand.webp" aria-label="放大查看4 号举右手确认"><img src="requirement-images/group-hand.webp" loading="eager" alt="4 号举右手确认"><span>4 号举右手确认</span></a></div></td>
+    </tr>
+    <tr id="req-19">
+      <td class="num"><a href="#req-19" aria-label="定位第 19 项">19</a></td>
+      <td class="module"><span>多人训练</span><small>App 原生</small></td>
+      <th scope="row"><strong>示范大窗与站位小窗</strong>
+        <div class="tests"><a href="test-cases.html#TR-07" title="查看测试用例 TR-07">TR-07</a></div><a class="action" href="index.html#followGroupCalibration" target="_blank" rel="noopener">从多人站位进入 ↗</a>
+      </th>
+      <td class="rules">
+        <ul>
+          <li>开始后默认示范视频铺满屏幕。左侧逐人名单、计时和右上半透明站位小窗悬浮在视频上，不为它们压缩底层画面。</li>
+          <li>点小窗「切换」，站位镜头成为主画面并保留八个区域，示范改在右上小窗。再点恢复。</li>
+          <li>两种布局的控件贴近边角，切换不重播、不暂停，站位、成绩、剩余时间和进度连续。</li>
+        </ul>
+      </td>
+      <td class="refs"><div class="pictures"><a class="shot" href="requirement-images/group-video.webp" aria-label="放大查看示范为主画面"><img src="requirement-images/group-video.webp" loading="eager" alt="示范为主画面"><span>示范为主画面</span></a><a class="shot" href="requirement-images/group-camera.webp" aria-label="放大查看切换后站位为主画面"><img src="requirement-images/group-camera.webp" loading="eager" alt="切换后站位为主画面"><span>切换后站位为主画面</span></a></div></td>
+    </tr>
+    <tr id="req-20">
+      <td class="num"><a href="#req-20" aria-label="定位第 20 项">20</a></td>
+      <td class="module"><span>多人训练</span><small>App 原生</small></td>
+      <th scope="row"><strong>逐人反馈与计分</strong>
+        <div class="tests"><a href="test-cases.html#TR-08" title="查看测试用例 TR-08">TR-08</a></div><a class="action" href="index.html#followGroupCalibration" target="_blank" rel="noopener">从多人站位进入 ↗</a>
+      </th>
+      <td class="rules">
+        <ul>
+          <li>名单按站位号固定，各行显示对应头像、昵称和成绩。未加入位置保留空位，不随成绩重新排序。</li>
+          <li>体能显示个人完成量。AI 跟练将即时评价分别放在各自得分右侧，不在底部统一展示一条评价。</li>
+          <li>同一帧多人完成动作时分别更新。站位号用于显示，成绩依赖已绑定的参与者身份。</li>
+        </ul>
+      </td>
+      <td class="refs"><div class="pictures"><a class="shot" href="requirement-images/group-camera.webp" aria-label="放大查看站位、成绩与逐人反馈"><img src="requirement-images/group-camera.webp" loading="eager" alt="站位、成绩与逐人反馈"><span>站位、成绩与逐人反馈</span></a></div></td>
+    </tr>
+    <tr id="req-21">
+      <td class="num"><a href="#req-21" aria-label="定位第 21 项">21</a></td>
+      <td class="module"><span>多人训练</span><small>App 原生</small></td>
+      <th scope="row"><strong>部分参与者离区</strong>
+        <div class="tests"><a href="test-cases.html#TR-10" title="查看测试用例 TR-10">TR-10</a></div><a class="action" href="index.html#followGroupCalibration" target="_blank" rel="noopener">从多人站位进入 ↗</a>
+      </th>
+      <td class="rules">
+        <ul>
+          <li>仍有人在区内时，示范和全场倒计时继续。只暂停离区者的计分及个人有效时长，名单保留本人和已得成绩。</li>
+          <li>原参与者回来并重新识别成功后继续累计，离开期间不补计。后来者不能继承该位置的成绩。</li>
+        </ul>
+      </td>
+      <td class="refs"><div class="pictures"><a class="shot" href="requirement-images/group-away.webp" aria-label="放大查看4 号离开、其他人继续"><img src="requirement-images/group-away.webp" loading="eager" alt="4 号离开、其他人继续"><span>4 号离开、其他人继续</span></a></div></td>
+    </tr>
+    <tr id="req-22">
+      <td class="num"><a href="#req-22" aria-label="定位第 22 项">22</a></td>
+      <td class="module"><span>多人训练</span><small>App 原生</small></td>
+      <th scope="row"><strong>全员离区与恢复</strong>
+        <div class="tests"><a href="test-cases.html#TR-11" title="查看测试用例 TR-11">TR-11</a> <a href="test-cases.html#TR-13" title="查看测试用例 TR-13">TR-13</a></div><a class="action" href="index.html#followGroupCalibration" target="_blank" rel="noopener">从多人站位进入 ↗</a>
+      </th>
+      <td class="rules">
+        <ul>
+          <li>最后一位参与者离区才触发全场离区提示，单人离区同样处理。示范、倒计时、计分和有效运动计时全部冻结。</li>
+          <li>恢复后只给在区内且身份仍有效的人计分。遮挡、交叉和重识别失败时不把成绩记给其他人。</li>
+        </ul>
+      </td>
+      <td class="refs"><div class="pictures"><a class="shot" href="requirement-images/training-away.webp" aria-label="放大查看全员离区暂停"><img src="requirement-images/training-away.webp" loading="eager" alt="全员离区暂停"><span>全员离区暂停</span></a></div><small>离区超时、重识别和冲突阈值待实机联调。</small></td>
+    </tr>
+    <tr id="req-23" class="section-start">
+      <td class="num"><a href="#req-23" aria-label="定位第 23 项">23</a></td>
+      <td class="module"><span>训练控制</span><small>App 原生</small></td>
+      <th scope="row"><strong>暂停、继续与结束</strong>
+        <div class="tests"><a href="test-cases.html#TR-09" title="查看测试用例 TR-09">TR-09</a> <a href="test-cases.html#TR-12" title="查看测试用例 TR-12">TR-12</a></div><a class="action" href="index.html#fitnessTraining" target="_blank" rel="noopener">查看原型 ↗</a>
+      </th>
+      <td class="rules">
+        <ul>
+          <li>单人及多人点「暂停」后停播、停表、停计分。点继续从原进度恢复。</li>
+          <li>点结束先确认，取消保留原进度，不新建场次。确认提前结束或自然到点时，只冻结一次本场结果。</li>
+          <li>保存项目、课节、实际时长、参与者及各自成绩，按项目和人数打开对应 Web 结算。重复结束信号不重复入账。</li>
+        </ul>
+      </td>
+      <td class="refs"><div class="pictures"><a class="shot" href="requirement-images/training-pause.webp" aria-label="放大查看手动暂停"><img src="requirement-images/training-pause.webp" loading="eager" alt="手动暂停"><span>手动暂停</span></a></div></td>
+    </tr>
+    <tr id="req-24" class="section-start">
+      <td class="num"><a href="#req-24" aria-label="定位第 24 项">24</a></td>
+      <td class="module"><span>水果切切乐</span><small>App 原生</small></td>
+      <th scope="row"><strong>玩法入口与说明</strong>
+        <div class="tests"><a href="test-cases.html#FR-01" title="查看测试用例 FR-01">FR-01</a></div><a class="action" href="index.html#gameRules" target="_blank" rel="noopener">查看原型 ↗</a>
+      </th>
+      <td class="rules">
+        <ul>
+          <li>从首页推荐或趣味运动目录进入同一玩法。首期仅开放单人水果切切乐，其他玩法不提供启动入口。</li>
+          <li>详情说明面向屏幕站好、挥臂切果、穿过果心或一挥多切可加分。点「去站位准备」进入全屏准备，返回按原来源退出。</li>
+        </ul>
+      </td>
+      <td class="refs"><div class="pictures"><a class="shot" href="requirement-images/fruit-list.webp" aria-label="放大查看趣味运动目录"><img src="requirement-images/fruit-list.webp" loading="eager" alt="趣味运动目录"><span>趣味运动目录</span></a><a class="shot" href="requirement-images/fruit-detail.webp" aria-label="放大查看玩法说明"><img src="requirement-images/fruit-detail.webp" loading="eager" alt="玩法说明"><span>玩法说明</span></a></div></td>
+    </tr>
+    <tr id="req-25">
+      <td class="num"><a href="#req-25" aria-label="定位第 25 项">25</a></td>
+      <td class="module"><span>水果切切乐</span><small>App 原生</small></td>
+      <th scope="row"><strong>站位与区域确认</strong>
+        <div class="tests"><a href="test-cases.html#FR-02" title="查看测试用例 FR-02">FR-02</a></div><a class="action" href="index.html?sample=detecting#gamePrepare" target="_blank" rel="noopener">查看原型 ↗</a>
+      </th>
+      <td class="rules">
+        <ul>
+          <li>人未站入时提示「站进框内，开始运动」。进入区域显示身份与绿色确认进度，站稳后区域亮绿。</li>
+          <li>未完成确认就离开，取消当前准备进度并回到站位提示。准备阶段点退出回玩法说明，不生成正式记录。</li>
+        </ul>
+      </td>
+      <td class="refs"><div class="pictures"><a class="shot" href="requirement-images/fruit-wait.webp" aria-label="放大查看未在框内"><img src="requirement-images/fruit-wait.webp" loading="eager" alt="未在框内"><span>未在框内</span></a><a class="shot" href="requirement-images/fruit-ready.webp" aria-label="放大查看正在确认区域"><img src="requirement-images/fruit-ready.webp" loading="eager" alt="正在确认区域"><span>正在确认区域</span></a></div></td>
+    </tr>
+    <tr id="req-26">
+      <td class="num"><a href="#req-26" aria-label="定位第 26 项">26</a></td>
+      <td class="module"><span>水果切切乐</span><small>App 原生</small></td>
+      <th scope="row"><strong>倒计时与开局</strong>
+        <div class="tests"><a href="test-cases.html#FR-03" title="查看测试用例 FR-03">FR-03</a> <a href="test-cases.html#FR-04" title="查看测试用例 FR-04">FR-04</a></div><a class="action" href="index.html?sample=count3#gamePrepare" target="_blank" rel="noopener">查看原型 ↗</a>
+      </th>
+      <td class="rules">
+        <ul>
+          <li>身份和站位均确认后，依次显示 3、2、1、GO！倒计时中离区应重新准备，不能在无人状态开始。</li>
+          <li>GO 时从 60 秒、0 分开始。左上显示头像、昵称和累计分数，右上是剩余时间。双手光点位置跟随手部，命中增量在果实附近出现。</li>
+        </ul>
+      </td>
+      <td class="refs"><div class="pictures"><a class="shot" href="requirement-images/fruit-count.webp" aria-label="放大查看开始倒计时"><img src="requirement-images/fruit-count.webp" loading="eager" alt="开始倒计时"><span>开始倒计时</span></a><a class="shot" href="requirement-images/fruit-go.webp" aria-label="放大查看开局提示"><img src="requirement-images/fruit-go.webp" loading="eager" alt="开局提示"><span>开局提示</span></a></div></td>
+    </tr>
+    <tr id="req-27">
+      <td class="num"><a href="#req-27" aria-label="定位第 27 项">27</a></td>
+      <td class="module"><span>水果切切乐</span><small>App 原生</small></td>
+      <th scope="row"><strong>普通果波次与清组</strong>
+        <div class="tests"><a href="test-cases.html#FR-05" title="查看测试用例 FR-05">FR-05</a> <a href="test-cases.html#FR-06" title="查看测试用例 FR-06">FR-06</a> <a href="test-cases.html#FR-08" title="查看测试用例 FR-08">FR-08</a></div><a class="action" href="fruit-rules.html#4-普通果基础波次与草莓出果">逐波配置 →</a>
+      </th>
+      <td class="rules">
+        <ul>
+          <li>首轮基准共 31 波、80 枚，苹果、橙子、西瓜、梨各 20 枚，从底部抛出。0、10、30、48 秒进入四段，分别出 8、24、24、24 枚，最后一波在第 57 秒。</li>
+          <li>一组普通果全切中，下一组加果，上限 6 枚。漏掉一个普通果，下一组回到该波基准数量。草莓不参与清组判断。</li>
+          <li>调整只影响后续数量，不回收空中水果，不单独加分。普通果超额等待与跳过参数待样机确认。</li>
+        </ul>
+      </td>
+      <td class="refs"><div class="pictures"><a class="shot" href="requirement-images/fruit-live.webp" aria-label="放大查看运动中 · 普通果"><img src="requirement-images/fruit-live.webp" loading="eager" alt="运动中 · 普通果"><span>运动中 · 普通果</span></a></div><small>80 枚是基础波表数量，清组后实际投放量可变。</small></td>
+    </tr>
+    <tr id="req-28">
+      <td class="num"><a href="#req-28" aria-label="定位第 28 项">28</a></td>
+      <td class="module"><span>水果切切乐</span><small>App 原生</small></td>
+      <th scope="row"><strong>活果上限与草莓</strong>
+        <div class="tests"><a href="test-cases.html#FR-06" title="查看测试用例 FR-06">FR-06</a> <a href="test-cases.html#FR-07" title="查看测试用例 FR-07">FR-07</a></div><a class="action" href="fruit-rules.html#4-普通果基础波次与草莓出果">出果规则 →</a>
+      </th>
+      <td class="rules">
+        <ul>
+          <li>同屏最多 8 枚未切活果，普通果和草莓共享上限。半果、碎屑和特效不占名额。</li>
+          <li>每 10 秒窗口安排 1 枚草莓从顶部掉落，一局最多 6 枚，额外计数。计划时已满 8 枚，仅在该窗口结束时再检查一次。</li>
+          <li>届时未满且本局尚未结束才能投放。仍满或已到 60 秒就跳过，以后不补。漏掉草莓不改变下一组数量。</li>
+        </ul>
+      </td>
+      <td class="refs"><div class="pictures"><a class="shot" href="requirement-images/fruit-live.webp" aria-label="放大查看共用出果区域"><img src="requirement-images/fruit-live.webp" loading="eager" alt="共用出果区域"><span>共用出果区域</span></a></div><small>原型未单画草莓。规则已确定，正式投放开关和素材待确认。</small></td>
+    </tr>
+    <tr id="req-29">
+      <td class="num"><a href="#req-29" aria-label="定位第 29 项">29</a></td>
+      <td class="module"><span>水果切切乐</span><small>App 原生</small></td>
+      <th scope="row"><strong>有效挥切与跨帧命中</strong>
+        <div class="tests"><a href="test-cases.html#FR-09" title="查看测试用例 FR-09">FR-09</a> <a href="test-cases.html#FR-10" title="查看测试用例 FR-10">FR-10</a> <a href="test-cases.html#FR-11" title="查看测试用例 FR-11">FR-11</a></div><a class="action" href="fruit-rules.html#5-挥切与命中判定">挥切判定 →</a>
+      </th>
+      <td class="rules">
+        <ul>
+          <li>每只手每次挥切的首个采样点只作起点。当前挥切速度至少达到每秒 0.9 个舞台宽度，静止、慢移、水果自己撞到手均不得分。</li>
+          <li>用相邻有效采样间的轨迹判断跨帧穿果，只处理可切期内的完整水果。同帧穿过多个水果按各自碰撞时间排序。</li>
+          <li>断轨、换人、手失效后不得跨断点连线，恢复首点重新建轨。背景、半果、碎屑和他人的手不计命中。</li>
+        </ul>
+      </td>
+      <td class="refs"><div class="pictures"><a class="shot" href="requirement-images/fruit-hit.webp" aria-label="放大查看有效挥切反馈"><img src="requirement-images/fruit-hit.webp" loading="eager" alt="有效挥切反馈"><span>有效挥切反馈</span></a></div><small>截图演示命中反馈。轨迹、速度和误判需用实机输入验证。</small></td>
+    </tr>
+    <tr id="req-30">
+      <td class="num"><a href="#req-30" aria-label="定位第 30 项">30</a></td>
+      <td class="module"><span>水果切切乐</span><small>App 原生</small></td>
+      <th scope="row"><strong>基础分与双手归属</strong>
+        <div class="tests"><a href="test-cases.html#FR-12" title="查看测试用例 FR-12">FR-12</a> <a href="test-cases.html#FR-13" title="查看测试用例 FR-13">FR-13</a></div><a class="action" href="index.html?sample=ordinary#gamePlaying" target="_blank" rel="noopener">查看原型 ↗</a>
+      </th>
+      <td class="rules">
+        <ul>
+          <li>切中苹果、橙子、西瓜或梨，每颗 +10 分。切中草莓每颗 +20 分。每个水果 ID 最多计一次基础分。</li>
+          <li>两手切到同一颗时，碰撞时间早者获得本次命中，时间相同归左手。另一只手不能再获基础分、接入该果连切或替它补果心。</li>
+          <li>普通命中时显示本次实际增量，左上总分同步增加。漏果不扣分、不扣命，没有炸弹。</li>
+        </ul>
+      </td>
+      <td class="refs"><div class="pictures"><a class="shot" href="requirement-images/fruit-hit.webp" aria-label="放大查看普通命中 +10"><img src="requirement-images/fruit-hit.webp" loading="eager" alt="普通命中 +10"><span>普通命中 +10</span></a></div></td>
+    </tr>
+    <tr id="req-31">
+      <td class="num"><a href="#req-31" aria-label="定位第 31 项">31</a></td>
+      <td class="module"><span>水果切切乐</span><small>App 原生</small></td>
+      <th scope="row"><strong>果心加分与补判</strong>
+        <div class="tests"><a href="test-cases.html#FR-14" title="查看测试用例 FR-14">FR-14</a> <a href="test-cases.html#FR-15" title="查看测试用例 FR-15">FR-15</a></div><a class="action" href="index.html?sample=center#gamePlaying" target="_blank" rel="noopener">查看原型 ↗</a>
+      </th>
+      <td class="rules">
+        <ul>
+          <li>同一次挥切穿过果心，额外 +5 分，每颗至多一次。普通果心半径为自身半径的 0.30 倍，草莓为 0.62 倍。</li>
+          <li>首切未过果心，沿原轨迹保留补判证据。仅同一只手、同一次挥切在 120 毫秒内再次穿心有效，恰好 120 毫秒也算。</li>
+          <li>超时、停手、反向、换手、手失效、暂停、离区、果实失效或回合到点即关闭补判。只补果心分，不重复记命中。</li>
+        </ul>
+      </td>
+      <td class="refs"><div class="pictures"><a class="shot" href="requirement-images/fruit-heart.webp" aria-label="放大查看普通果穿心 +15"><img src="requirement-images/fruit-heart.webp" loading="eager" alt="普通果穿心 +15"><span>普通果穿心 +15</span></a></div></td>
+    </tr>
+    <tr id="req-32">
+      <td class="num"><a href="#req-32" aria-label="定位第 32 项">32</a></td>
+      <td class="module"><span>水果切切乐</span><small>App 原生</small></td>
+      <th scope="row"><strong>连切成组与断组</strong>
+        <div class="tests"><a href="test-cases.html#FR-16" title="查看测试用例 FR-16">FR-16</a> <a href="test-cases.html#FR-17" title="查看测试用例 FR-17">FR-17</a> <a href="test-cases.html#FR-18" title="查看测试用例 FR-18">FR-18</a> <a href="test-cases.html#FR-19" title="查看测试用例 FR-19">FR-19</a></div><a class="action" href="index.html?sample=combo#gamePlaying" target="_blank" rel="noopener">查看原型 ↗</a>
+      </th>
+      <td class="rules">
+        <ul>
+          <li>左右手各自建组。仅同手同一次挥切可累计，第一颗无连切分，从第二颗起每颗立即 +10 分，草莓也能接入。</li>
+          <li>接组需同时满足相邻命中间隔 ≤ 300 毫秒、距首颗 ≤ 900 毫秒、与组起始方向夹角 ≤ 90°。恰好 300 毫秒先处理命中。</li>
+          <li>超过 300 毫秒无新命中、超过总窗、反向、停手、手失效、暂停、离开或到点就关组。新组重新计数，已关组不再补分。</li>
+        </ul>
+      </td>
+      <td class="refs"><div class="pictures"><a class="shot" href="requirement-images/fruit-combo.webp" aria-label="放大查看两颗普通果共 30 分"><img src="requirement-images/fruit-combo.webp" loading="eager" alt="两颗普通果共 30 分"><span>两颗普通果共 30 分</span></a></div></td>
+    </tr>
+    <tr id="req-33">
+      <td class="num"><a href="#req-33" aria-label="定位第 33 项">33</a></td>
+      <td class="module"><span>水果切切乐</span><small>App 原生</small></td>
+      <th scope="row"><strong>叠加反馈与总分</strong>
+        <div class="tests"><a href="test-cases.html#FR-04" title="查看测试用例 FR-04">FR-04</a> <a href="test-cases.html#FR-25" title="查看测试用例 FR-25">FR-25</a></div><a class="action" href="index.html?sample=comboCenter#gamePlaying" target="_blank" rel="noopener">查看原型 ↗</a>
+      </th>
+      <td class="rules">
+        <ul>
+          <li>基础、果心、连切分别入账，总分始终等于三项之和。果心标记、连切数和加分数字可以叠加展示。</li>
+          <li>例如第一颗普通果得 10 分。第二颗同挥切普通果再穿心，显示 +25（基础 10、果心 5、连切 10），累计 35 分、连切 2 个。</li>
+          <li>首轮调优目标为命中反馈 ≤ 50 毫秒、端到端 ≤ 150 毫秒。低性能时可简化装饰，但不能漏记命中或分数。</li>
+        </ul>
+      </td>
+      <td class="refs"><div class="pictures"><a class="shot" href="requirement-images/fruit-both.webp" aria-label="放大查看果心与连切叠加"><img src="requirement-images/fruit-both.webp" loading="eager" alt="果心与连切叠加"><span>果心与连切叠加</span></a></div><small>时延目标待实机确认，另见 FR-25。</small></td>
+    </tr>
+    <tr id="req-34">
+      <td class="num"><a href="#req-34" aria-label="定位第 34 项">34</a></td>
+      <td class="module"><span>水果切切乐</span><small>App 原生</small></td>
+      <th scope="row"><strong>暂停、掉跟与恢复</strong>
+        <div class="tests"><a href="test-cases.html#FR-20" title="查看测试用例 FR-20">FR-20</a> <a href="test-cases.html#FR-21" title="查看测试用例 FR-21">FR-21</a></div><a class="action" href="index.html#gamePlaying" target="_blank" rel="noopener">查看原型 ↗</a>
+      </th>
+      <td class="rules">
+        <ul>
+          <li>丢失单手只结束该手的连切和果心补判。两手都丢失、暂停或人离开时冻结时钟、在飞水果、出果和判分，保留已有得分。</li>
+          <li>双手失效或离区后，原参与者重新识别稳定并确认才可恢复，换人不能接管。</li>
+          <li>点击「退出」先暂停并确认。「继续游戏」恢复本局，「结束本局」按提前结束结算。恢复时不补分、不补果，连切不跨中断。</li>
+        </ul>
+      </td>
+      <td class="refs"><div class="pictures"><a class="shot" href="requirement-images/fruit-away.webp" aria-label="放大查看离区暂停"><img src="requirement-images/fruit-away.webp" loading="eager" alt="离区暂停"><span>离区暂停</span></a><a class="shot" href="requirement-images/fruit-pause.webp" aria-label="放大查看退出确认"><img src="requirement-images/fruit-pause.webp" loading="eager" alt="退出确认"><span>退出确认</span></a></div><small>原型暂停画面从「退出」触发。</small></td>
+    </tr>
+    <tr id="req-35">
+      <td class="num"><a href="#req-35" aria-label="定位第 35 项">35</a></td>
+      <td class="module"><span>水果切切乐</span><small>App 原生</small></td>
+      <th scope="row"><strong>截止时刻与异常终止</strong>
+        <div class="tests"><a href="test-cases.html#FR-22" title="查看测试用例 FR-22">FR-22</a> <a href="test-cases.html#FR-23" title="查看测试用例 FR-23">FR-23</a> <a href="test-cases.html#FR-24" title="查看测试用例 FR-24">FR-24</a></div><a class="action" href="index.html?sample=early#gameResult" target="_blank" rel="noopener">查看提前结束 ↗</a>
+      </th>
+      <td class="rules">
+        <ul>
+          <li>只接受本局 60.000 秒之前已成立的命中和果心证据。59.950 秒切中、59.990 秒穿心可补，60.000 秒穿心不补。到点停止生成、关组并冻结一次结果。</li>
+          <li>主动提前结束或离区超时，保留有效成绩并注明原因。退出、重开后旧动画和迟到回调不得改变本局数据。</li>
+          <li>关键输入或资源不可用时提示技术异常并阻止开局，不能伪造正常零分。音频异常可降级继续。</li>
+        </ul>
+      </td>
+      <td class="refs"><div class="pictures"><a class="shot" href="requirement-images/fruit-pause.webp" aria-label="放大查看结束本局前确认"><img src="requirement-images/fruit-pause.webp" loading="eager" alt="结束本局前确认"><span>结束本局前确认</span></a></div><small>无人超时、断轨防抖及性能门槛待实测。</small></td>
+    </tr>
+    <tr id="req-36" class="section-start">
+      <td class="num"><a href="#req-36" aria-label="定位第 36 项">36</a></td>
+      <td class="module"><span>水果结算</span><small>Web 结算</small></td>
+      <th scope="row"><strong>结果标题优先级</strong>
+        <div class="tests"><a href="test-cases.html#FR-26" title="查看测试用例 FR-26">FR-26</a></div><a class="action" href="index.html?sample=zero#gameResult" target="_blank" rel="noopener">查看原型 ↗</a>
+      </th>
+      <td class="rules">
+        <ul>
+          <li>每局只展示一条标题。提前结束优先显示「本局提前结束」。完整结束且最高连切 ≥ 3 时显示「一挥切中 N 个」。</li>
+          <li>其他情况依次判断。果心次数大于 0 显示「切中果心了」，仅有命中显示「这一局切中了 H 个水果」，零命中显示「跟着手部光点再试一次」。</li>
+        </ul>
+      </td>
+      <td class="refs"><div class="pictures"><a class="shot" href="requirement-images/fruit-empty.webp" aria-label="放大查看正常结束 · 零命中"><img src="requirement-images/fruit-empty.webp" loading="eager" alt="正常结束 · 零命中"><span>正常结束 · 零命中</span></a></div></td>
+    </tr>
+    <tr id="req-37">
+      <td class="num"><a href="#req-37" aria-label="定位第 37 项">37</a></td>
+      <td class="module"><span>水果结算</span><small>Web 结算</small></td>
+      <th scope="row"><strong>分数明细与再玩</strong>
+        <div class="tests"><a href="test-cases.html#FR-27" title="查看测试用例 FR-27">FR-27</a> <a href="test-cases.html#FR-28" title="查看测试用例 FR-28">FR-28</a> <a href="test-cases.html#FR-29" title="查看测试用例 FR-29">FR-29</a> <a href="test-cases.html#FR-24" title="查看测试用例 FR-24">FR-24</a></div><a class="action" href="index.html?sample=full#gameResult" target="_blank" rel="noopener">查看原型 ↗</a>
+      </th>
+      <td class="rules">
+        <ul>
+          <li>总分最突出。切中数 H 为获得基础分的果数，含草莓。果心次数 P ≤ H。最高连切是按第 32 项条件成立的单组最大果数。H 为 0 时，P、最高连切和各项分数都为 0。</li>
+          <li>示例为 28 颗普通果、6 次果心、40 分连切，合计 280 + 30 + 40 = 350 分。左右手有效挥切区间合并去重，去掉静止、暂停和失效段，秒数保留一位小数。</li>
+          <li>点「再玩一次」重新准备、绑定身份并清空分数、果实、波次和判定缓存。可返回趣味运动，不展示历史最高、击败比例、消耗、查询码或上传状态。</li>
+        </ul>
+      </td>
+      <td class="refs"><div class="pictures"><a class="shot" href="requirement-images/fruit-result.webp" aria-label="放大查看350 分 · 最高连切 4 个"><img src="requirement-images/fruit-result.webp" loading="eager" alt="350 分 · 最高连切 4 个"><span>350 分 · 最高连切 4 个</span></a></div></td>
+    </tr>
+    <tr id="req-38" class="section-start">
+      <td class="num"><a href="#req-38" aria-label="定位第 38 项">38</a></td>
+      <td class="module"><span>训练结算</span><small>Web 结算</small></td>
+      <th scope="row"><strong>报告分流与会话校验</strong>
+        <div class="tests"><a href="test-cases.html#RP-01" title="查看测试用例 RP-01">RP-01</a> <a href="test-cases.html#RP-11" title="查看测试用例 RP-11">RP-11</a></div><a class="action" href="index.html?participants=8#fitnessReport" target="_blank" rel="noopener">查看原型 ↗</a>
+      </th>
+      <td class="rules">
+        <ul>
+          <li>体能与 AI 各读本场已冻结的结果。按实际结算名单分流，1 人用单人布局，2～8 人用多人布局，中途离区不能抹掉已获得的成绩。</li>
+          <li>读取时校验项目、站点、场次、用户权限。慢载、缺字段或读取失败不得填充演示数据。重复进入、刷新与上报重试均不重新算分。</li>
+        </ul>
+      </td>
+      <td class="refs"><div class="pictures"><a class="shot" href="requirement-images/fitness-result.webp" aria-label="放大查看单人版"><img src="requirement-images/fitness-result.webp" loading="eager" alt="单人版"><span>单人版</span></a><a class="shot" href="requirement-images/fitness-group.webp" aria-label="放大查看八人版"><img src="requirement-images/fitness-group.webp" loading="eager" alt="八人版"><span>八人版</span></a></div><small>接口空态与恢复文案待确认，参见 RP-11。</small></td>
+    </tr>
+    <tr id="req-39">
+      <td class="num"><a href="#req-39" aria-label="定位第 39 项">39</a></td>
+      <td class="module"><span>训练结算</span><small>Web 结算</small></td>
+      <th scope="row"><strong>体能单人成绩</strong>
+        <div class="tests"><a href="test-cases.html#RP-02" title="查看测试用例 RP-02">RP-02</a> <a href="test-cases.html#RP-03" title="查看测试用例 RP-03">RP-03</a></div><a class="action" href="index.html#fitnessTraining" target="_blank" rel="noopener">从单人训练进入 ↗</a>
+      </th>
+      <td class="rules">
+        <ul>
+          <li>主标题直接用项目名，例如「提踵」，不加报告类型或示例副标题。展示本场参与者头像、昵称、运动成绩、消耗和耗时。</li>
+          <li>按正式动作使用次数或秒数。有效零值显示 0。曲线单位与成绩一致，横轴覆盖本次运动，末值与最终成绩一致。</li>
+          <li>样例为提踵 20 次、7 千卡、40 秒。结束时间缩短时横轴同步更新，坐标、曲线与操作区必须完整留在屏内。</li>
+        </ul>
+      </td>
+      <td class="refs"><div class="pictures"><a class="shot" href="requirement-images/fitness-result.webp" aria-label="放大查看提踵 · 本次训练"><img src="requirement-images/fitness-result.webp" loading="eager" alt="提踵 · 本次训练"><span>提踵 · 本次训练</span></a></div><small>缺样时按接口约定处理，不虚构曲线。</small></td>
+    </tr>
+    <tr id="req-40">
+      <td class="num"><a href="#req-40" aria-label="定位第 40 项">40</a></td>
+      <td class="module"><span>训练结算</span><small>Web 结算</small></td>
+      <th scope="row"><strong>近期成绩与曲线宽度</strong>
+        <div class="tests"><a href="test-cases.html#RP-04" title="查看测试用例 RP-04">RP-04</a></div><a class="action" href="index.html#fitnessReport" target="_blank" rel="noopener">查看原型 ↗</a>
+      </th>
+      <td class="rules">
+        <ul>
+          <li>仅单人体能报告查询本人、同项目、有权限的近期成绩。有效 0 保留，不能混入别人或其他项目的数据。</li>
+          <li>有历史时与本场曲线并排。没有可展示的历史时隐藏整个近期成绩区，曲线占满该行并限制高度，底部操作不被挤出屏幕。</li>
+        </ul>
+      </td>
+      <td class="refs"><div class="pictures"><a class="shot" href="requirement-images/fitness-history.webp" aria-label="放大查看有历史 · 双列"><img src="requirement-images/fitness-history.webp" loading="eager" alt="有历史 · 双列"><span>有历史 · 双列</span></a><a class="shot" href="requirement-images/fitness-result.webp" aria-label="放大查看无历史 · 单列"><img src="requirement-images/fitness-result.webp" loading="eager" alt="无历史 · 单列"><span>无历史 · 单列</span></a></div><small>双列示例仅参考图表排版。训练结束后的操作以本次训练流程为准。</small></td>
+    </tr>
+    <tr id="req-41">
+      <td class="num"><a href="#req-41" aria-label="定位第 41 项">41</a></td>
+      <td class="module"><span>训练结算</span><small>Web 结算</small></td>
+      <th scope="row"><strong>AI 单人评价次数</strong>
+        <div class="tests"><a href="test-cases.html#RP-05" title="查看测试用例 RP-05">RP-05</a></div><a class="action" href="index.html#followReport" target="_blank" rel="noopener">查看原型 ↗</a>
+      </th>
+      <td class="rules">
+        <ul>
+          <li>标题使用「课程名·整套跟练」或「课程名·分节名」，展示实际参与者、运动评分和时长，去掉星级和副标题。</li>
+          <li>四项固定依次为完美、真棒、很好、不错。没有该项评价时次数显示 0，不能显示横线。</li>
+          <li>95 分样例依次为 8、10、0、0。70 分样例依次为 0、0、0、10。评价次数和总评分分别读取。</li>
+        </ul>
+      </td>
+      <td class="refs"><div class="pictures"><a class="shot" href="requirement-images/follow-result.webp" aria-label="放大查看八段锦 · 95 分"><img src="requirement-images/follow-result.webp" loading="eager" alt="八段锦 · 95 分"><span>八段锦 · 95 分</span></a><a class="shot" href="requirement-images/follow-normal.webp" aria-label="放大查看八段锦 · 70 分"><img src="requirement-images/follow-normal.webp" loading="eager" alt="八段锦 · 70 分"><span>八段锦 · 70 分</span></a></div></td>
+    </tr>
+    <tr id="req-42">
+      <td class="num"><a href="#req-42" aria-label="定位第 42 项">42</a></td>
+      <td class="module"><span>训练结算</span><small>Web 结算</small></td>
+      <th scope="row"><strong>零值与疲劳程度</strong>
+        <div class="tests"><a href="test-cases.html#RP-06" title="查看测试用例 RP-06">RP-06</a></div><a class="action" href="index.html#followReport" target="_blank" rel="noopener">查看原型 ↗</a>
+      </th>
+      <td class="rules">
+        <ul>
+          <li>零次评价仍可有评分，例如 10 分样例的四项次数全为 0。实际评分为 0 时保留 0，未评分、未完成、接口缺数需与真实 0 分区分。</li>
+          <li>疲劳量表展示 0～10 档，按返回档位高亮并显示对应描述。示例 1 档为「很轻松，就像散步一样。」</li>
+        </ul>
+      </td>
+      <td class="refs"><div class="pictures"><a class="shot" href="requirement-images/follow-empty.webp" aria-label="放大查看有评分、无动作评价"><img src="requirement-images/follow-empty.webp" loading="eager" alt="有评分、无动作评价"><span>有评分、无动作评价</span></a></div><small>疲劳字段缺失时不默认选 0 档，空态文案待确认。</small></td>
+    </tr>
+    <tr id="req-43">
+      <td class="num"><a href="#req-43" aria-label="定位第 43 项">43</a></td>
+      <td class="module"><span>训练结算</span><small>Web 结算</small></td>
+      <th scope="row"><strong>多人字段与排名</strong>
+        <div class="tests"><a href="test-cases.html#RP-07" title="查看测试用例 RP-07">RP-07</a> <a href="test-cases.html#RP-08" title="查看测试用例 RP-08">RP-08</a></div><a class="action" href="index.html?participants=8#followReport" target="_blank" rel="noopener">查看原型 ↗</a>
+      </th>
+      <td class="rules">
+        <ul>
+          <li>全场只显示一次项目或课节、参与人数和共同项目时长。每行对应名次、头像、昵称和个人数据。多人均不显示近期成绩。</li>
+          <li>体能显示完成次数、消耗。AI 显示评分、完美次数和真棒次数。无对应评价次数显示 0，其他缺失项以「—」区分。</li>
+          <li>两类都按完成次数从高到低排列。AI 也用完成次数排序。同次数同名次，例如 1、2、2、4。前三按实际名次显示金银铜标识和浅色行底。</li>
+        </ul>
+      </td>
+      <td class="refs"><div class="pictures"><a class="shot" href="requirement-images/fitness-group.webp" aria-label="放大查看体能 · 次数与消耗"><img src="requirement-images/fitness-group.webp" loading="eager" alt="体能 · 次数与消耗"><span>体能 · 次数与消耗</span></a><a class="shot" href="requirement-images/follow-group.webp" aria-label="放大查看AI · 评分与两项次数"><img src="requirement-images/follow-group.webp" loading="eager" alt="AI · 评分与两项次数"><span>AI · 评分与两项次数</span></a></div></td>
+    </tr>
+    <tr id="req-44">
+      <td class="num"><a href="#req-44" aria-label="定位第 44 项">44</a></td>
+      <td class="module"><span>训练结算</span><small>Web 结算</small></td>
+      <th scope="row"><strong>多人曲线联动</strong>
+        <div class="tests"><a href="test-cases.html#RP-09" title="查看测试用例 RP-09">RP-09</a></div><a class="action" href="index.html?participants=8#fitnessReport" target="_blank" rel="noopener">查看原型 ↗</a>
+      </th>
+      <td class="rules">
+        <ul>
+          <li>所有人共用本场时间轴和累计次数刻度。行内色标与该人曲线对应。点一行突出该条曲线，换人切换高亮，再点当前行恢复全组。</li>
+          <li>离区期间不增加次数，各线终点与个人完成次数对应。最多 8 条轨迹，重合数据仍可点选，满员时图例、名单和操作要完整。</li>
+        </ul>
+      </td>
+      <td class="refs"><div class="pictures"><a class="shot" href="requirement-images/fitness-highlight.webp" aria-label="放大查看选中一人后突出曲线"><img src="requirement-images/fitness-highlight.webp" loading="eager" alt="选中一人后突出曲线"><span>选中一人后突出曲线</span></a></div></td>
+    </tr>
+    <tr id="req-45">
+      <td class="num"><a href="#req-45" aria-label="定位第 45 项">45</a></td>
+      <td class="module"><span>训练结算</span><small>Web 结算</small></td>
+      <th scope="row"><strong>返回首页与再来一次</strong>
+        <div class="tests"><a href="test-cases.html#RP-10" title="查看测试用例 RP-10">RP-10</a> <a href="test-cases.html#RP-11" title="查看测试用例 RP-11">RP-11</a></div><a class="action" href="test-cases.html#11-待确认的验收口径">查看待确认项 →</a>
+      </th>
+      <td class="rules">
+        <ul>
+          <li>点「返回首页」结束当前流程，不能复用登录态。体能点「再来一次」按原模式重练。单人进入同项目校准，多人回到同项目多人站位，即使上一轮仅 1 人结算。</li>
+          <li>AI 重练保留课程、分节和单／多人模式。实际新开练必须重新关联本轮参与者，使用新场次。</li>
+          <li>读取失败不改写已冻结成绩，也不生成第二份运动记录。</li>
+        </ul>
+      </td>
+      <td class="refs"><div class="pictures"><a class="shot" href="requirement-images/follow-group.webp" aria-label="放大查看多人报告底部操作"><img src="requirement-images/follow-group.webp" loading="eager" alt="多人报告底部操作"><span>多人报告底部操作</span></a></div><small>AI 原型直接进校准，旧稿回详情。正式落点待产品确认。</small></td>
+    </tr>
+    <tr id="req-46" class="section-start">
+      <td class="num"><a href="#req-46" aria-label="定位第 46 项">46</a></td>
+      <td class="module"><span>本站服务</span><small>App 原生</small></td>
+      <th scope="row"><strong>本站运动榜预览</strong>
+        <div class="tests"><a href="test-cases.html#SV-01" title="查看测试用例 SV-01">SV-01</a></div><a class="action" href="index.html#board" target="_blank" rel="noopener">查看原型 ↗</a>
+      </th>
+      <td class="rules">
+        <ul>
+          <li>本站服务展示本站今日有效运动时长前 8 位、运动记录查询和开放时间。点预览进入完整时长榜。</li>
+          <li>颁奖台从左到右为第 2、第 1、第 3，第一名最高，各自保留头像、昵称和有效时长。同名次同高度，稳定展示顺序不能改变实际名次。</li>
+          <li>不足 8 人按真实人数展示。无人时显示空态，不补示例账号。个人信息仅展示已授权的公开字段。</li>
+        </ul>
+      </td>
+      <td class="refs"><div class="pictures"><a class="shot" href="requirement-images/board.webp" aria-label="放大查看本站服务 · 今日预览"><img src="requirement-images/board.webp" loading="eager" alt="本站服务 · 今日预览"><span>本站服务 · 今日预览</span></a></div></td>
+    </tr>
+    <tr id="req-47">
+      <td class="num"><a href="#req-47" aria-label="定位第 47 项">47</a></td>
+      <td class="module"><span>本站服务</span><small>App 原生</small></td>
+      <th scope="row"><strong>今日排行榜与切榜</strong>
+        <div class="tests"><a href="test-cases.html#SV-02" title="查看测试用例 SV-02">SV-02</a></div><a class="action" href="index.html#rankings" target="_blank" rel="noopener">查看原型 ↗</a>
+      </th>
+      <td class="rules">
+        <ul>
+          <li>从首页或本站服务进入「今日排行榜」时，默认显示运动时长榜。可切换卡路里消耗榜，两榜独立排序，各最多展示 10 位。</li>
+          <li>切换时同步切换榜名、数据和单位。不显示上一榜单的迟到结果。无记录时显示当前榜空态，仍可切榜及返回。</li>
+        </ul>
+      </td>
+      <td class="refs"><div class="pictures"><a class="shot" href="requirement-images/rank-time.webp" aria-label="放大查看运动时长榜"><img src="requirement-images/rank-time.webp" loading="eager" alt="运动时长榜"><span>运动时长榜</span></a><a class="shot" href="requirement-images/rank-empty.webp" aria-label="放大查看今日暂无记录"><img src="requirement-images/rank-empty.webp" loading="eager" alt="今日暂无记录"><span>今日暂无记录</span></a></div><small>第 8 或第 10 位并列时的截断方式待确认。</small></td>
+    </tr>
+    <tr id="req-48">
+      <td class="num"><a href="#req-48" aria-label="定位第 48 项">48</a></td>
+      <td class="module"><span>本站服务</span><small>App 原生</small></td>
+      <th scope="row"><strong>有效时长与并列</strong>
+        <div class="tests"><a href="test-cases.html#SV-03" title="查看测试用例 SV-03">SV-03</a> <a href="test-cases.html#SV-04" title="查看测试用例 SV-04">SV-04</a></div><a class="action" href="index.html#rankings" target="_blank" rel="noopener">查看原型 ↗</a>
+      </th>
+      <td class="rules">
+        <ul>
+          <li>只取本站、上海当地当日 00:00 至次日 00:00 前的有效运动片段。补传按发生时间归属，不按接收时间记入新一天。</li>
+          <li>按账号合并多场记录，重复和重叠区间只算一次。扣除暂停、离区、纯观看和异常段，提前结束仍保留有效段。</li>
+          <li>按有效秒数降序排列，同秒并列并跳过占用名次，例如 1、2、2、4。仅展示获授权的信息。</li>
+        </ul>
+      </td>
+      <td class="refs"><div class="pictures"><a class="shot" href="requirement-images/rank-time.webp" aria-label="放大查看时长榜 · 同秒并列"><img src="requirement-images/rank-time.webp" loading="eager" alt="时长榜 · 同秒并列"><span>时长榜 · 同秒并列</span></a></div><small>跨午夜片段拆分方式待接口确认。</small></td>
+    </tr>
+    <tr id="req-49">
+      <td class="num"><a href="#req-49" aria-label="定位第 49 项">49</a></td>
+      <td class="module"><span>本站服务</span><small>App 原生</small></td>
+      <th scope="row"><strong>卡路里汇总</strong>
+        <div class="tests"><a href="test-cases.html#SV-05" title="查看测试用例 SV-05">SV-05</a></div><a class="action" href="index.html#rankings" target="_blank" rel="noopener">进入后切换消耗榜 ↗</a>
+      </th>
+      <td class="rules">
+        <ul>
+          <li>按账号汇总同口径的有效千卡值，再四舍五入到整数并按展示值排名。例如 0.4 + 0.4 和 1.1 千卡都显示 1 千卡且并列。</li>
+          <li>有效消耗为 0 时保留。数据缺失或口径不一致时排除消耗榜，时长符合条件仍能进时长榜。不得直接把时长折算成消耗。</li>
+        </ul>
+      </td>
+      <td class="refs"><div class="pictures"><a class="shot" href="requirement-images/rank-kcal.webp" aria-label="放大查看消耗榜 · 同值并列"><img src="requirement-images/rank-kcal.webp" loading="eager" alt="消耗榜 · 同值并列"><span>消耗榜 · 同值并列</span></a></div><small>估算公式、体重来源及单位需联调。</small></td>
+    </tr>
+    <tr id="req-50">
+      <td class="num"><a href="#req-50" aria-label="定位第 50 项">50</a></td>
+      <td class="module"><span>本站服务</span><small>App 原生</small></td>
+      <th scope="row"><strong>运动记录查询</strong>
+        <div class="tests"><a href="test-cases.html#SV-06" title="查看测试用例 SV-06">SV-06</a></div><a class="action" href="index.html#records" target="_blank" rel="noopener">查看独立查询页 ↗</a>
+      </th>
+      <td class="rules">
+        <ul>
+          <li>首页左下记录入口原地弹出通用小程序码，关闭后留在首页。本站服务也展示「我的运动记录」通用小程序码。</li>
+          <li>微信扫码后由小程序按登录身份查询本人记录。公共屏不展示个人历史明细，不提供成绩领取、扫码补绑或清除登录信息。</li>
+          <li>展示查询码只说明入口已展示。扫码、成功查询及后续操作分别判定。</li>
+        </ul>
+      </td>
+      <td class="refs"><div class="pictures"><a class="shot" href="requirement-images/home-qr.webp" aria-label="放大查看首页查询码弹窗"><img src="requirement-images/home-qr.webp" loading="eager" alt="首页查询码弹窗"><span>首页查询码弹窗</span></a><a class="shot" href="requirement-images/records.webp" aria-label="放大查看独立查询页"><img src="requirement-images/records.webp" loading="eager" alt="独立查询页"><span>独立查询页</span></a></div><small>原型码仅作布局示意，正式码和身份校验待接入。</small></td>
+    </tr>
+    <tr id="req-51">
+      <td class="num"><a href="#req-51" aria-label="定位第 51 项">51</a></td>
+      <td class="module"><span>本站服务</span><small>App 原生</small></td>
+      <th scope="row"><strong>设备设置与权限</strong>
+        <div class="tests"><a href="test-cases.html#SV-07" title="查看测试用例 SV-07">SV-07</a></div><a class="action" href="index.html#board" target="_blank" rel="noopener">查看设置入口 ↗</a>
+      </th>
+      <td class="rules">
+        <ul>
+          <li>正式首页右上齿轮进入设备设置。设置项、角色可见范围、保存和取消逻辑沿用指定教学屏版本，完成后返回原页面。</li>
+          <li>无权限的用户不能修改受限设置。无导航位置选择和收起功能，重新打开应反映已成功保存的值。</li>
+        </ul>
+      </td>
+      <td class="refs"><div class="pictures"><a class="shot" href="requirement-images/settings.webp" aria-label="放大查看设备设置入口示例"><img src="requirement-images/settings.webp" loading="eager" alt="设备设置入口示例"><span>设备设置入口示例</span></a></div><small>原型从本站服务打开，仅演示开关弹窗。需对照教学屏核验设置项。</small></td>
+    </tr>
+    <tr id="req-52" class="section-start">
+      <td class="num"><a href="#req-52" aria-label="定位第 52 项">52</a></td>
+      <td class="module"><span>身份与记录</span><small>接口联调</small></td>
+      <th scope="row"><strong>统一账号与开练门槛</strong>
+        <div class="tests"><a href="test-cases.html#ID-01" title="查看测试用例 ID-01">ID-01</a> <a href="test-cases.html#ID-02" title="查看测试用例 ID-02">ID-02</a></div><a class="action" href="test-cases.html#ID-02">身份验收条件 →</a>
+      </th>
+      <td class="rules">
+        <ul>
+          <li>横屏、竖屏及小程序使用同一社会体育账号标识。已有账号登录，新用户只注册一次，身份流程沿用教学屏。</li>
+          <li>计分运动须先完成人脸登录或注册关联。失败或取消时可重新操作，不能复用前一位的身份，不能产生成功运动记录。</li>
+        </ul>
+      </td>
+      <td class="refs"><div class="pictures"><a class="shot" href="requirement-images/follow-cal.webp" aria-label="放大查看关联发生在准备阶段"><img src="requirement-images/follow-cal.webp" loading="eager" alt="关联发生在准备阶段"><span>关联发生在准备阶段</span></a></div><small>配图为校准场景。真实身份流程按教学屏版本联调。</small></td>
+    </tr>
+    <tr id="req-53">
+      <td class="num"><a href="#req-53" aria-label="定位第 53 项">53</a></td>
+      <td class="module"><span>身份与记录</span><small>接口联调</small></td>
+      <th scope="row"><strong>多人身份映射</strong>
+        <div class="tests"><a href="test-cases.html#ID-03" title="查看测试用例 ID-03">ID-03</a></div><a class="action" href="test-cases.html#ID-03">多人绑定用例 →</a>
+      </th>
+      <td class="rules">
+        <ul>
+          <li>本场按 user_id 关联活动区及 track_id。站位号只用于界面定位，不能当作账号。未成功关联者不计分。</li>
+          <li>人员短暂遮挡、换位或追踪编号变化时先核实身份。别人进入空出的区域不能继承原分数。名单、反馈、报告及上报必须逐人一致。</li>
+        </ul>
+      </td>
+      <td class="refs"><div class="pictures"><a class="shot" href="requirement-images/group-cal.webp" aria-label="放大查看站位与用户对应关系"><img src="requirement-images/group-cal.webp" loading="eager" alt="站位与用户对应关系"><span>站位与用户对应关系</span></a></div><small>图示为原型绑定结果，需用真实追踪日志验收。</small></td>
+    </tr>
+    <tr id="req-54">
+      <td class="num"><a href="#req-54" aria-label="定位第 54 项">54</a></td>
+      <td class="module"><span>身份与记录</span><small>接口联调</small></td>
+      <th scope="row"><strong>自动上报与去重</strong>
+        <div class="tests"><a href="test-cases.html#ID-04" title="查看测试用例 ID-04">ID-04</a> <a href="test-cases.html#ID-05" title="查看测试用例 ID-05">ID-05</a></div><a class="action" href="test-cases.html#ID-05">补传验收条件 →</a>
+      </th>
+      <td class="rules">
+        <ul>
+          <li>正常结束、提前结束或确认离开时，按已核实的个人有效片段自动上报，无需扫码保存。离开本场后不保留可复用登录态。</li>
+          <li>每条记录用固定 record_id 重试。A 成功、B 失败时仅补传 B。超时后重复回执不能重复累计时长、人次或得分。</li>
+          <li>待重试数据与登录态分开。重练开启新会话并重新关联身份。</li>
+        </ul>
+      </td>
+      <td class="refs"><div class="pictures"><a class="shot" href="requirement-images/fitness-group.webp" aria-label="放大查看关联页面 · 逐人成绩"><img src="requirement-images/fitness-group.webp" loading="eager" alt="关联页面 · 逐人成绩"><span>关联页面 · 逐人成绩</span></a></div><small>上报无独立页面。重启后自动续传策略待联调。</small></td>
+    </tr>
+    <tr id="req-55">
+      <td class="num"><a href="#req-55" aria-label="定位第 55 项">55</a></td>
+      <td class="module"><span>身份与记录</span><small>接口联调</small></td>
+      <th scope="row"><strong>个人记录与整组录像</strong>
+        <div class="tests"><a href="test-cases.html#ID-06" title="查看测试用例 ID-06">ID-06</a></div><a class="action" href="test-cases.html#ID-06">权限验收条件 →</a>
+      </th>
+      <td class="rules">
+        <ul>
+          <li>查询仅向有权限的本人开放。对整组录像单独校验授权，未授权不进入录像流程。生成失败不影响有效成绩与记录。</li>
+          <li>区分生成、查询、领取、下载和分享。扫码进入查询不能推断已下载或分享。访问权限和有效期限按正式接口核验。</li>
+        </ul>
+      </td>
+      <td class="refs"><div class="pictures"><a class="shot" href="requirement-images/records.webp" aria-label="放大查看关联入口 · 记录查询"><img src="requirement-images/records.webp" loading="eager" alt="关联入口 · 记录查询"><span>关联入口 · 记录查询</span></a></div><small>原型不演示真实录像或授权。</small></td>
+    </tr>
+    <tr id="req-56" class="section-start">
+      <td class="num"><a href="#req-56" aria-label="定位第 56 项">56</a></td>
+      <td class="module"><span>视频管理</span><small>管理后台</small></td>
+      <th scope="row"><strong>视频按产品隔离</strong>
+        <div class="tests"><a href="test-cases.html#AD-01" title="查看测试用例 AD-01">AD-01</a> <a href="test-cases.html#AD-02" title="查看测试用例 AD-02">AD-02</a></div><a class="action" href="admin.html#videos" target="_blank" rel="noopener">打开后台 ↗</a>
+      </th>
+      <td class="rules">
+        <ul>
+          <li>「运动视频」顶部依次显示 AI全民健身机、AI全民运动站，配竖屏和横屏图标，明确当前选中产品。首次打开默认健身机，存量视频仍属健身机。</li>
+          <li>每个产品独立查询已发布和草稿箱。切换产品回已发布第一页，清空旧筛选，禁止把旧产品列表带入新产品。</li>
+        </ul>
+      </td>
+      <td class="refs"><div class="pictures"><a class="shot" href="requirement-images/admin-video.webp" aria-label="放大查看默认 · AI全民健身机"><img src="requirement-images/admin-video.webp" loading="eager" alt="默认 · AI全民健身机"><span>默认 · AI全民健身机</span></a><a class="shot" href="requirement-images/admin-station.webp" aria-label="放大查看选中 · AI全民运动站"><img src="requirement-images/admin-station.webp" loading="eager" alt="选中 · AI全民运动站"><span>选中 · AI全民运动站</span></a></div></td>
+    </tr>
+    <tr id="req-57">
+      <td class="num"><a href="#req-57" aria-label="定位第 57 项">57</a></td>
+      <td class="module"><span>视频管理</span><small>管理后台</small></td>
+      <th scope="row"><strong>上传、编辑与列表异常</strong>
+        <div class="tests"><a href="test-cases.html#AD-03" title="查看测试用例 AD-03">AD-03</a> <a href="test-cases.html#AD-04" title="查看测试用例 AD-04">AD-04</a></div><a class="action" href="admin.html#videos" target="_blank" rel="noopener">查看视频管理 ↗</a>
+      </th>
+      <td class="rules">
+        <ul>
+          <li>上传、预览和编辑复用原流程，操作目标始终绑定当前产品和当前记录。禁止跨产品自动复制或越权读写。</li>
+          <li>加载、空列表、失败和重试均以当前产品、发布状态及筛选为准。切换后旧请求即使晚返回也不能覆盖当前列表。</li>
+        </ul>
+      </td>
+      <td class="refs"><div class="pictures"><a class="shot" href="requirement-images/admin-edit.webp" aria-label="放大查看运动站草稿 · 编辑归属提示"><img src="requirement-images/admin-edit.webp" loading="eager" alt="运动站草稿 · 编辑归属提示"><span>运动站草稿 · 编辑归属提示</span></a></div><small>原型仅演示编辑目标，完整上传和编辑表单沿用后台。</small></td>
+    </tr>
+    <tr id="req-58" class="section-start">
+      <td class="num"><a href="#req-58" aria-label="定位第 58 项">58</a></td>
+      <td class="module"><span>公告管理</span><small>管理后台</small></td>
+      <th scope="row"><strong>创建一条公告</strong>
+        <div class="tests"><a href="test-cases.html#AD-05" title="查看测试用例 AD-05">AD-05</a></div><a class="action" href="admin.html#notice" target="_blank" rel="noopener">查看公告设置 ↗</a>
+      </th>
+      <td class="rules">
+        <ul>
+          <li>「公告设置」固定适用 AI全民运动站，常驻说明仅支持运动站。每个管理范围只有一条当前公告。</li>
+          <li>空名称默认使用「公告」。内容去除首尾空白后为空则禁止保存。合法内容按纯文本展示，预览中不能解释为网页代码。</li>
+        </ul>
+      </td>
+      <td class="refs"><div class="pictures"><a class="shot" href="requirement-images/admin-notice.webp" aria-label="放大查看尚未创建公告"><img src="requirement-images/admin-notice.webp" loading="eager" alt="尚未创建公告"><span>尚未创建公告</span></a></div></td>
+    </tr>
+    <tr id="req-59">
+      <td class="num"><a href="#req-59" aria-label="定位第 59 项">59</a></td>
+      <td class="module"><span>公告管理</span><small>管理后台</small></td>
+      <th scope="row"><strong>覆盖、隐藏和重试</strong>
+        <div class="tests"><a href="test-cases.html#AD-06" title="查看测试用例 AD-06">AD-06</a> <a href="test-cases.html#AD-07" title="查看测试用例 AD-07">AD-07</a></div><a class="action" href="admin.html#notice" target="_blank" rel="noopener">查看公告设置 ↗</a>
+      </th>
+      <td class="rules">
+        <ul>
+          <li>编辑后覆盖当前公告，不追加多条公告。隐藏只改变可见性，不删除内容。重新展示时使用上次保存成功的版本。</li>
+          <li>提交中阻止重复点击。保存失败时保留输入和原生效公告，允许重试。仅在成功后更新状态与配置版本。</li>
+        </ul>
+      </td>
+      <td class="refs"><div class="pictures"><a class="shot" href="requirement-images/admin-notice-edit.webp" aria-label="放大查看已保存并展示"><img src="requirement-images/admin-notice-edit.webp" loading="eager" alt="已保存并展示"><span>已保存并展示</span></a></div></td>
+    </tr>
+    <tr id="req-60">
+      <td class="num"><a href="#req-60" aria-label="定位第 60 项">60</a></td>
+      <td class="module"><span>公告管理</span><small>管理后台</small></td>
+      <th scope="row"><strong>公告下发与屏端应用</strong>
+        <div class="tests"><a href="test-cases.html#AD-08" title="查看测试用例 AD-08">AD-08</a></div><a class="action" href="admin-requirements.html">管理后台需求 →</a>
+      </th>
+      <td class="rules">
+        <ul>
+          <li>仅向获授权范围内的运动站下发。核对站点和配置版本，健身机及其他站点不受影响。</li>
+          <li>后台保存成功和设备应用成功分开记录。设备应用隐藏配置后移除首页公告，保留安全提示。上线前核验长度上限、同步时机及离线策略。</li>
+        </ul>
+      </td>
+      <td class="refs"><div class="pictures"><a class="shot" href="home-design.jpg" aria-label="放大查看设备端 · 首页公告位"><img src="home-design.jpg" loading="eager" alt="设备端 · 首页公告位"><span>设备端 · 首页公告位</span></a></div></td>
+    </tr>
+    <tr id="req-61" class="section-start">
+      <td class="num"><a href="#req-61" aria-label="定位第 61 项">61</a></td>
+      <td class="module"><span>数据采集</span><small>埋点联调</small></td>
+      <th scope="row"><strong>浏览到开练及上报</strong>
+        <div class="tests"><a href="test-cases.html#EV-01" title="查看测试用例 EV-01">EV-01</a> <a href="test-cases.html#EV-02" title="查看测试用例 EV-02">EV-02</a> <a href="test-cases.html#EV-03" title="查看测试用例 EV-03">EV-03</a></div><a class="action" href="tracking.html">查阅埋点需求 →</a>
+      </th>
+      <td class="rules">
+        <ul>
+          <li>LS-T01～07 分开记录页面浏览、模块点击、推荐实际曝光、详情和开始点击。自动轮换不算点击，重绘不重复记页面访问。</li>
+          <li>LS-T08～10 分开记录准备、逐人身份结果及正式启动。尝试用 attempt_id，启动后用 session_id，未开始的尝试没有运动记录。</li>
+          <li>LS-T11～13 按状态变化记录暂停、恢复、逐人结算及上报结果。重试沿用 record_id，分开发生与接收时间。</li>
+        </ul>
+      </td>
+      <td class="refs"><div class="pictures"><a class="shot" href="requirement-images/group-hand.webp" aria-label="放大查看采集节点 · 准备到开练"><img src="requirement-images/group-hand.webp" loading="eager" alt="采集节点 · 准备到开练"><span>采集节点 · 准备到开练</span></a></div></td>
+    </tr>
+    <tr id="req-62">
+      <td class="num"><a href="#req-62" aria-label="定位第 62 项">62</a></td>
+      <td class="module"><span>数据采集</span><small>埋点联调</small></td>
+      <th scope="row"><strong>玩法与浏览结果</strong>
+        <div class="tests"><a href="test-cases.html#EV-04" title="查看测试用例 EV-04">EV-04</a> <a href="test-cases.html#EV-05" title="查看测试用例 EV-05">EV-05</a></div><a class="action" href="tracking.html">查阅埋点需求 →</a>
+      </th>
+      <td class="rules">
+        <ul>
+          <li>LS-T14 每个已结束的水果回合仅汇总一次，带结束原因、总分及分项。不逐帧、逐果上报生产事件，重开报告不重发。</li>
+          <li>LS-T15～18 记录视频播放结果和实际观看时长、完整榜查看、切榜目标和查询码展示。纯浏览不增加运动记录，展示码不计扫码成功。</li>
+        </ul>
+      </td>
+      <td class="refs"><div class="pictures"><a class="shot" href="requirement-images/fruit-result.webp" aria-label="放大查看采集节点 · 水果结算"><img src="requirement-images/fruit-result.webp" loading="eager" alt="采集节点 · 水果结算"><span>采集节点 · 水果结算</span></a></div></td>
+    </tr>
+    <tr id="req-63">
+      <td class="num"><a href="#req-63" aria-label="定位第 63 项">63</a></td>
+      <td class="module"><span>数据采集</span><small>埋点联调</small></td>
+      <th scope="row"><strong>后台事件与数据隔离</strong>
+        <div class="tests"><a href="test-cases.html#EV-06" title="查看测试用例 EV-06">EV-06</a> <a href="test-cases.html#EV-07" title="查看测试用例 EV-07">EV-07</a> <a href="test-cases.html#EV-08" title="查看测试用例 EV-08">EV-08</a></div><a class="action" href="tracking.html">查阅埋点需求 →</a>
+      </th>
+      <td class="rules">
+        <ul>
+          <li>LS-T19～21 记录视频管理浏览、切换和操作结果，带目标产品及状态。LS-T22～24 分开记录公告查看、保存或显隐、设备实际应用，按版本关联。</li>
+          <li>已有事件优先复用，重试保留 event_uuid，避免新旧同义事件重复入库。采集带正式内容 ID、站点和版本，不上传姓名、手机号、人脸素材或凭据。</li>
+          <li>评审控件不发生产事件，测试数据与正式看板隔离。事件名与字段映射以采集平台入库核验为准。</li>
+        </ul>
+      </td>
+      <td class="refs"><div class="pictures"><a class="shot" href="requirement-images/admin-notice-edit.webp" aria-label="放大查看采集节点 · 公告保存"><img src="requirement-images/admin-notice-edit.webp" loading="eager" alt="采集节点 · 公告保存"><span>采集节点 · 公告保存</span></a></div><small>24 组为采集需求，实际接入待联调。</small></td>
+    </tr>
+    </tbody>
+  </table>
+  <div id="empty" hidden><strong>没有匹配的功能</strong><p>请更换关键词，或清除模块和开发端筛选。</p><button type="button">查看全部功能</button></div>
+  <footer><a href="#top">回到顶部 ↑</a><a href="test-cases.html">全部测试用例 →</a></footer>
 </article>
-<aside class="site-release site-document-toc"><h2>目录</h2><nav aria-label="文档目录"><a href="#v10版本与复用基线">v1.0版本与复用基线</a><a href="#1-概述">1. 概述</a><a href="#2-背景">2. 背景</a><a href="#3-本期目标与验收">3. 本期目标与验收</a><a href="#4-用户与场景">4. 用户与场景</a><a href="#5-用户价值">5. 用户价值</a><a href="#6-产品方案">6. 产品方案</a><a href="#7-关键缺口">7. 关键缺口</a><a href="#8-首期交付与后续">8. 首期交付与后续</a><a href="#2026-11-06-管理后台纳入本期">2026-11-06 管理后台纳入本期</a><a href="#2026-11-06-本期埋点">2026-11-06 本期埋点</a></nav></aside>
-</div></main></body></html>
+</main>
+<dialog id="preview" aria-labelledby="preview-title">
+  <header>
+    <strong id="preview-title"></strong>
+    <a id="original" target="_blank" rel="noopener">原图 ↗</a>
+    <button type="button" aria-label="关闭截图" autofocus>关闭</button>
+  </header>
+  <img alt="">
+  <footer><button type="button" id="prev">← 上一张</button><span aria-live="polite"></span><button type="button" id="next">下一张 →</button></footer>
+</dialog>
+</body>
+</html>
