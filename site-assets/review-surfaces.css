@@ -9,6 +9,32 @@ body.review-site.review-page > .layout {
   font-family: var(--site-font);
 }
 
+.review-data-screen {
+  margin: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  height: 100vh;
+  height: 100dvh;
+}
+.review-data-screen > #data-screen-frame {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+@media (orientation: portrait) {
+  .review-data-screen { grid-template-rows: auto auto 1fr; }
+  .review-data-screen > #data-screen-frame:not(:fullscreen) { height: 56.25vw; margin-top: 16px; }
+  .review-data-screen::after {
+    content: "横屏查看效果更好，可点击「全屏预览」放大画面。";
+    text-align: center;
+    color: var(--site-muted);
+    font: 13px/1.6 var(--site-font);
+    padding: 16px;
+  }
+}
+
 .review-site:is(.review-fitness, .review-backlog) {
   --review-sidebar-width: 210px;
   display: grid;

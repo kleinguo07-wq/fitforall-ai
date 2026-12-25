@@ -1,0 +1,18 @@
+/* 均为 SIL Open Font License 1.1，许可证随各字体目录存放 */
+@import "./noto-sans-sc/index.css";
+
+@font-face {
+  font-family: "Smiley Sans";
+  font-style: normal;
+  font-weight: 400;
+  src: url("./smiley-sans/SmileySans-Oblique.woff2") format("woff2");
+  font-display: block;
+}
+
+@font-face {
+  font-family: "Barlow Condensed";
+  font-style: normal;
+  font-weight: 900;
+  src: url("./barlow-condensed/barlow-condensed-latin-900-italic.woff2") format("woff2");
+  font-display: block;
+}

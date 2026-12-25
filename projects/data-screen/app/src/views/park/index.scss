@@ -1,0 +1,96 @@
+@import "@/components/Poster/poster";
+.park-posters {
+  touch-action: pan-y;
+}
+header {
+  position: absolute;
+  top: 34px;
+  right: 64px;
+  left: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  h1 {
+    margin: 0;
+    font-size: 40px;
+    line-height: 1.2;
+  }
+  .now {
+    display: flex;
+    gap: 28px;
+    align-items: center;
+    margin: 0;
+    font-size: 34px;
+    line-height: 1.2;
+  }
+
+  // 天气图标是黄白两色，垫深色圆底才能在任何一张海报上看清
+  img {
+    box-sizing: border-box;
+    width: 60px;
+    height: 60px;
+    padding: 6px;
+    margin-right: -12px;
+    background: $ink;
+    border-radius: 50%;
+  }
+}
+nav {
+  display: flex;
+  height: 100%;
+  button {
+    @include footer-tab(212px);
+  }
+  i {
+    position: absolute;
+    right: 16px;
+    bottom: 12px;
+    left: 16px;
+    z-index: 1;
+    height: 10px;
+    background: $ink;
+    transform-origin: left;
+  }
+}
+.pause {
+  @include plain-button;
+
+  display: grid;
+  place-items: center;
+  width: 96px;
+  height: 100%;
+  svg {
+    width: 40px;
+    height: 40px;
+    fill: $ink;
+  }
+}
+.report {
+  @include footer-action;
+}
+
+// 换张时像翻开下一张海报：新的一张从右侧盖过来，旧的原地不动
+.wipe-enter-active {
+  z-index: 1;
+  transition: clip-path 0.8s cubic-bezier(0.7, 0, 0.2, 1);
+}
+.wipe-leave-active {
+  transition: opacity 0.8s step-end;
+}
+.wipe-enter-from {
+  clip-path: inset(0 0 0 100%);
+}
+.wipe-enter-to {
+  clip-path: inset(0);
+}
+.wipe-leave-to {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wipe-enter-active,
+  .wipe-leave-active,
+  :deep(.lanes li)::before {
+    transition: none;
+  }
+}

@@ -1,0 +1,109 @@
+$ink: #111940;
+$turf: #2dcb7c;
+$court: #ffcb1f;
+$sky: #7fd0ff;
+$clay: #ff8a4c;
+$blue: #1b55d9;
+$track: #ba2f17;
+$footer-height: 112px;
+$display-font: "Smiley Sans", "Noto Sans SC", sans-serif;
+$numeral-font: "Barlow Condensed", "Noto Sans SC", sans-serif;
+$body-font: "Noto Sans SC", sans-serif;
+.poster {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  font-family: $body-font;
+  font-weight: 700;
+  color: $ink;
+}
+.display {
+  margin: 0;
+  font-family: $display-font;
+  font-weight: 400;
+
+  // 得意黑只有一个字重，远距离观看时用同色描边加粗
+  -webkit-text-stroke: 0.022em currentcolor;
+}
+.numeral {
+  font-family: $numeral-font;
+  font-weight: 900;
+  font-variant-numeric: lining-nums;
+}
+.court {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: #ffffff;
+  stroke-width: 10;
+}
+.empty {
+  position: absolute;
+  top: 300px;
+  left: 700px;
+  width: 1100px;
+  font-size: 110px;
+  line-height: 1.25;
+}
+
+@mixin plain-button {
+  font-family: inherit;
+  font-weight: 700;
+  color: $ink;
+  cursor: pointer;
+  background: none;
+  border: 0;
+  &:focus-visible {
+    outline: 6px solid #0a6cff;
+    outline-offset: -6px;
+  }
+}
+
+/// 页脚左侧的切换标签
+@mixin footer-tab($width) {
+  @include plain-button;
+
+  position: relative;
+  width: $width;
+  height: 100%;
+  font-size: 36px;
+  color: #4a5170;
+  &[aria-current="true"] {
+    color: $ink;
+    &::after {
+      position: absolute;
+      right: 16px;
+      bottom: 12px;
+      left: 16px;
+      height: 10px;
+      content: "";
+      background: #d5d9e6;
+    }
+  }
+}
+
+/// 墨色整块按钮，标题字
+@mixin ink-button {
+  @include plain-button;
+
+  font-family: $display-font;
+  font-size: 50px;
+  font-weight: 400;
+  color: #ffffff;
+  background: $ink;
+  -webkit-text-stroke: 0.02em currentcolor;
+  &:hover {
+    background: #24307a;
+  }
+}
+
+/// 页脚右侧的主操作
+@mixin footer-action($width: 480px) {
+  @include ink-button;
+
+  width: $width;
+  height: 100%;
+  margin-left: auto;
+}

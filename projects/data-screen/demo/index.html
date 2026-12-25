@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>数据大屏 · FitForAll</title>
+  <style>
+    body:not(.review-site) { margin: 0; }
+    body:not(.review-site) > iframe { display: block; border: 0; width: 100%; height: 100vh; height: 100dvh; }
+  </style>
+</head>
+<body>
+  <iframe id="data-screen-frame" title="数据大屏交互演示" allow="camera 'none'; microphone 'none'"></iframe>
+  <template id="screen-document">
+    <meta charset="utf-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'none'; form-action 'none'">
+    <link rel="stylesheet" href="./media/fonts/placard.css">
+    <link rel="stylesheet" href="./bundle/screen.css">
+    <div id="app" lang="zh-CN"></div>
+    <script type="module" src="./bundle/screen.js"></script>
+  </template>
+  <script>
+    (() => {
+      const root = document.documentElement;
+      const frame = document.getElementById("data-screen-frame");
+      function start() {
+        if (root.hasAttribute("data-internal-access-locked")) return;
+        observer.disconnect();
+        frame.srcdoc = "<!doctype html>" + document.getElementById("screen-document").innerHTML;
+        frame.addEventListener("load", () => frame.focus(), { once: true });
+      }
+      const observer = new MutationObserver(start);
+      observer.observe(root, { attributes: true, attributeFilter: ["data-internal-access-locked"] });
+      start();
+    })();
+  </script>
+</body>
+</html>

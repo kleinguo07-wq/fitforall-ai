@@ -112,6 +112,12 @@
 .site-heading h1 { margin: 0 0 9px; font-size: clamp(31px, 5vw, 46px); line-height: 1.15; }
 .site-heading > p:last-of-type, .site-card p { color: var(--site-muted); margin: 0; line-height: 1.6; }
 .site-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+@media (min-width: 771px) {
+  .site-grid:has(> .site-card:nth-child(4):last-child) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 1160px) {
+  .site-grid:has(> .site-card:nth-child(4):last-child) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
 .site-card {
   display: flex;
   flex-direction: column;
@@ -147,6 +153,14 @@
   .site-main { padding-top: 26px; }
   .site-header-row, .site-context { gap: 3px 8px; }
   .site-global a, .site-local a { padding: 6px; }
+}
+@media (max-width: 430px) {
+  .site-global { width: 100%; justify-content: space-between; gap: 0; }
+  .site-global a, .site-local a { font-size: 12px; padding-inline: 3px; }
+}
+@media (max-width: 355px) {
+  .site-global { justify-content: start; }
+  .site-global a { min-width: 30%; }
 }
 
 /* Existing page actions remain available inside each review surface. */

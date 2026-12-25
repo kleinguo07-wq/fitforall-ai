@@ -38,6 +38,26 @@
   const normalizedPath = (url) => url.pathname.replace(/\/index\.html$/, "/");
   const localLinks = [...header.querySelectorAll(".site-local a")];
 
+  if (surface === "data-screen") {
+    const views = new Map();
+    for (const link of localLinks) {
+      const view = new URL(link.href).searchParams.get("view");
+      if (view) views.set(view, link);
+    }
+    function syncScreen(view) {
+      if (!views.has(view)) return;
+      for (const link of views.values()) link.removeAttribute("aria-current");
+      views.get(view).setAttribute("aria-current", "page");
+      const url = new URL(location.href);
+      if (url.searchParams.get("view") !== view) {
+        url.searchParams.set("view", view);
+        history.replaceState(history.state, "", url);
+      }
+    }
+    syncScreen(new URL(location.href).searchParams.get("view") || "park");
+    window.addEventListener("data-screen-view", event => syncScreen(event.detail));
+  }
+
   function requestedView(url) {
     return url.searchParams.get("view") || bridge.defaultView;
   }
@@ -102,6 +122,7 @@
   refreshNavigation();
 
   function fullscreenTarget() {
+    if (surface === "data-screen") return document.getElementById("data-screen-frame");
     return surface === "trail" ? document.querySelector(".preview-stage") : document.querySelector(".stage-canvas");
   }
 

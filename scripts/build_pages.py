@@ -44,9 +44,16 @@ def main() -> None:
     if OUTPUT.exists():
         shutil.rmtree(OUTPUT)
     OUTPUT.mkdir()
+
+    def ignored_project_files(directory: str, _names: list[str]) -> set[str]:
+        ignored = {".DS_Store", "catalog.json", "README.md"}
+        if Path(directory) == ROOT / "projects/data-screen":
+            ignored.add("app")  # Only the prebuilt demo belongs on Pages.
+        return ignored
+
     for name in ("demos", "docs", "projects", "site-assets"):
-        ignored = (".DS_Store", "catalog.json", "README.md") if name == "projects" else (".DS_Store",)
-        shutil.copytree(ROOT / name, OUTPUT / name, ignore=shutil.ignore_patterns(*ignored))
+        ignore = ignored_project_files if name == "projects" else shutil.ignore_patterns(".DS_Store")
+        shutil.copytree(ROOT / name, OUTPUT / name, ignore=ignore)
     for asset in ROOT.iterdir():
         if asset.is_file() and asset.suffix.lower() in STATIC_EXTENSIONS:
             shutil.copy2(asset, OUTPUT / asset.name)
@@ -59,6 +66,7 @@ def main() -> None:
     landscape = f"projects/landscape/{versions['landscape']}"
     trail = "projects/trail-checkin/prototype/index.html"
     research = "projects/trail-checkin/research/index.html"
+    data_screen = "projects/data-screen/demo/index.html"
     analytics = "projects/fitness/analytics/index.html"
     backlog = "demos/backlog/index.html"
     backlog_entry = Entry("待开发需求池", backlog, "查看全民健身机尚未排期的需求与演示。")
@@ -122,6 +130,12 @@ def main() -> None:
             Entry("管理后台", trail + "?view=admin", "配置步道及设备，体验远控、升级、播报、发布、统计、监测和日志。"),
             Entry("设备运维", trail + "?view=ops", "预览首次绑定、设备自检与同步状态。"),
             Entry("采购调研", research, "对照采购范围、金额、采集杆参数和原始来源。"),
+        ],
+        "data-screen": [
+            Entry("园区主屏", data_screen + "?view=park", "浏览四张运动数据海报，可手动切换或暂停轮播。"),
+            Entry("模拟登录", data_screen + "?view=login", "请使用虚构账号和密码，输入验证码 7K4M 并勾选协议。"),
+            Entry("人脸识别", data_screen + "?view=face", "用模拟画面体验识别流程，无需开启摄像头。"),
+            Entry("个人报告", data_screen + "?view=user", "查看示例用户的近期运动、单项成绩和全部记录。"),
         ],
     }
     assets = {path.name: sha256(path.read_bytes()).hexdigest()[:10] for path in (OUTPUT / "site-assets").iterdir() if path.is_file()}
@@ -204,6 +218,8 @@ def main() -> None:
     write(trail, "trail-checkin", surface="trail",
           guide="从项目导航切换杆屏、排行榜大屏、小程序、管理后台与设备运维。可在杆屏发起体验注册，在小程序确认绑定，再用场景模拟生成同一账号的运动。后台发布公告、配置榜屏及远控后，切换对应预览查看变化。", fullscreen=True)
     write(research, "trail-checkin", surface="research")
+    write(data_screen, "data-screen", surface="data-screen",
+          guide="数据、登录和人脸识别均为模拟。主屏可左右切换海报，点击「查看个人运动报告」体验识别和查看成绩。试用登录时请使用虚构账号和密码，验证码为 7K4M。", fullscreen=True)
 
     # Apply the shared shell to any other published versions that are reached by old URLs.
     current_pages = {fitness, fitness_v11, backlog, landscape_screen.split("#")[0], admin_path, tracking, trail, research}
