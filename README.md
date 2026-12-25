@@ -27,6 +27,7 @@ GitHub Pages 统一入口：<https://kleinguo07-wq.github.io/fitforall-ai/>。�
 | 全民健身机 · 竖屏 | [项目页](https://kleinguo07-wq.github.io/fitforall-ai/projects/fitness/) | v1.2 需求与原型、v1.1 版本资料及待开发需求池 |
 | 公园横屏 | [项目页](https://kleinguo07-wq.github.io/fitforall-ai/projects/landscape/) | [v1.0交互原型](https://kleinguo07-wq.github.io/fitforall-ai/projects/landscape/v1.0/#home) |
 | 智慧步道打卡杆 | [项目页](https://kleinguo07-wq.github.io/fitforall-ai/projects/trail-checkin/) | 筹备中，暂无原型 |
+| 数据大屏 | [项目页](https://kleinguo07-wq.github.io/fitforall-ai/projects/data-screen/) | [园区主屏](https://kleinguo07-wq.github.io/fitforall-ai/projects/data-screen/demo/index.html?view=park)、模拟登录、人脸识别和个人报告演示 |
 
 **[产线调研报告](https://kleinguo07-wq.github.io/fitforall-ai/#research)**　[社会体育指导员合作方案](projects/research/instructors/index.html) · [网页 PPT](https://kleinguo07-wq.github.io/fitforall-ai/projects/research/instructors/slides.html)。徐汇四周试点提案，合作与资源待确认。
 

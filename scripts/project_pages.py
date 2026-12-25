@@ -47,8 +47,9 @@ def render_hub(projects: list[dict[str, str]]) -> str:
     cards = []
     for item in projects:
         key = escape(item["id"])
+        image_alt = escape(item.get("image_alt", item["form"] + "使用场景插画"))
         cards.append(f"""<a class="site-card project-card" href="./projects/{key}/">
-<img src="./site-assets/products/{key}.webp" alt="{escape(item['form'])}使用场景插画" width="960" height="540">
+<img src="./site-assets/products/{key}.webp" alt="{image_alt}" width="960" height="540">
 <div class="project-copy">
 <div class="site-card-meta"><h2>{escape(item['title'])}</h2><span class="site-tag">{escape(item['current'] or item['status'])}</span></div>
 <p>{escape(item['description'])}</p>
